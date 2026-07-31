@@ -1,0 +1,2983 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 14.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[    105622,       2975]
+NotebookOptionsPosition[    102270,       2905]
+NotebookOutlinePosition[    102678,       2921]
+CellTagsIndexPosition[    102635,       2918]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Installation", "Section",
+ CellChangeTimes->{{3.994448010702875*^9, 
+  3.994448032704154*^9}},ExpressionUUID->"65a5bd69-69aa-4b9c-af7c-\
+7f7d3f80616c"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+  "pacletFile", " ", "=", " ", 
+   "\"\</absolute/path/to/SpinLayerCorepresentations-0.3.0.paclet\>\""}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+  "pacletFile", " ", "=", " ", 
+   "\"\</Users/zhang/Documents/C_infty/dist/SpinLayerCorepresentations-0.3.0.\
+paclet\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"installed", " ", "=", " ", 
+   RowBox[{"PacletInstall", "[", "pacletFile", "]"}]}], ";"}], "\n", 
+ RowBox[{"installed", "[", "\"\<Location\>\"", "]"}]}], "Input",
+ CellChangeTimes->{
+  3.9944474486355762`*^9, {3.994448069047711*^9, 
+   3.994448069695776*^9}},ExpressionUUID->"a5ee343f-b039-4105-9bd5-\
+a2dad9d6ab87"],
+
+Cell[BoxData["\<\"/Users/zhang/Library/Mathematica/Paclets/Repository/\
+SpinLayerCorepresentations-0.3.0\"\>"], "Output",
+ CellChangeTimes->{{3.994447454466587*^9, 3.99444747794991*^9}, 
+   3.994447602676531*^9},
+ CellLabel->"Out[3]=",ExpressionUUID->"46478a18-93fb-4b62-8275-17dbc66b4d46"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Spin Layer groups name  list", "Section",
+ CellChangeTimes->{{3.9944476264821997`*^9, 
+  3.994447642832828*^9}},ExpressionUUID->"e3415dbc-f1a6-46cf-bfc8-\
+da7ffc5f93e1"],
+
+Cell[BoxData[
+ RowBox[{"Needs", "[", "\"\<SpinLayerCorepresentations`\>\"", "]"}]], "Input",\
+
+ CellLabel->"In[4]:=",ExpressionUUID->"c0198f53-8fb4-47df-b5de-942b741d43a6"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"SpinLayerGroupNamesGrid", "[", 
+  RowBox[{"\"\<All\>\"", ",", " ", 
+   RowBox[{"\"\<Page\>\"", " ", "->", " ", "1"}], ",", " ", 
+   RowBox[{"\"\<PageSize\>\"", " ", "->", " ", "12"}]}], "]"}]], "Input",
+ CellLabel->"In[5]:=",ExpressionUUID->"15ba1e51-9172-4891-b5ea-30fff0eacb53"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     StyleBox[
+      TemplateBox[{
+       "\"All\"", "\" spin layer groups   (\"", "40087", "\" total)\""},
+       "RowDefault"],
+      StripOnInput->False,
+      FontSize->15,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]"},
+    {
+     StyleBox[
+      TemplateBox[{"\"page \"", "1", "\" / \"", "3341", "\"   rows \"", "1", 
+        TemplateBox[{"\"-\"", "12"}, "RowDefault"]},
+       "RowDefault"],
+      StripOnInput->False,
+      FontSize->12], "\[SpanFromLeft]", "\[SpanFromLeft]"},
+    {
+     StyleBox["\<\"Index\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"SLG\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"Type\"\>",
+      StripOnInput->False,
+      FontWeight->Bold]},
+    {"1", "\<\"1.1.1.1.1\"\>", "\<\"Noncoplanar\"\>"},
+    {"2", "\<\"1.1.1.1.L.1\"\>", "\<\"Collinear\"\>"},
+    {"3", "\<\"1.1.1.1.P.1\"\>", "\<\"Coplanar\"\>"},
+    {"4", "\<\"1.2.1.1.1\"\>", "\<\"Noncoplanar\"\>"},
+    {"5", "\<\"1.2.1.1.L.1\"\>", "\<\"Collinear\"\>"},
+    {"6", "\<\"1.2.1.1.P.1\"\>", "\<\"Coplanar\"\>"},
+    {"7", "\<\"1.2.1.2.1\"\>", "\<\"Noncoplanar\"\>"},
+    {"8", "\<\"1.2.1.2.P.1\"\>", "\<\"Coplanar\"\>"},
+    {"9", "\<\"1.2.1.3.1\"\>", "\<\"Noncoplanar\"\>"},
+    {"10", "\<\"1.3.1.1.1\"\>", "\<\"Noncoplanar\"\>"},
+    {"11", "\<\"1.3.1.1.P.1\"\>", "\<\"Coplanar\"\>"},
+    {"12", "\<\"1.4.1.1.1\"\>", "\<\"Noncoplanar\"\>"}
+   },
+   AutoDelete->False,
+   ColumnsEqual->True,
+   GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Center}}},
+   GridBoxBackground->{
+    "Columns" -> {{None}}, 
+     "RowsIndexed" -> {
+      1 -> RGBColor[0.92, 0.92, 1.], 2 -> RGBColor[0.96, 0.96, 1.], 3 -> 
+       RGBColor[1., 1., 0.9]}},
+   GridBoxDividers->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{},
+   GridBoxSpacings->{"Columns" -> {{1.5}}, "Rows" -> {{0.8}}},
+   RowsEqual->True],
+  "Grid"]], "Output",
+ CellChangeTimes->{3.99444761574946*^9},
+ CellLabel->"Out[5]=",ExpressionUUID->"7c988ac3-9e96-42b9-8bb1-d4ea0fbfd160"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Spin Layer Group symmetry operations", "Section",
+ CellChangeTimes->{{3.99444765311968*^9, 
+  3.9944476827870817`*^9}},ExpressionUUID->"e6a2e1ce-1bb4-4408-b3a9-\
+b0bf76c421fa"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"SpinLayerSymmetryOperationGrid", "[", "\"\<1.3.1.1.P.1\>\"", 
+  "]"}]], "Input",
+ CellChangeTimes->{{3.9944476922485237`*^9, 3.994447695671584*^9}},
+ CellLabel->"In[7]:=",ExpressionUUID->"06ffa3ca-094b-4e65-841e-e30f35526a56"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     StyleBox[
+      TemplateBox[{"\"1.3.1.1.P.1\"", "\"   (\"", "\"Coplanar\"", "\")\""},
+       "RowDefault"],
+      StripOnInput->False,
+      FontSize->15,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", "\[SpanFromLeft]"},
+    {
+     StyleBox[
+      TemplateBox[{"\"spin-only group:  \"", 
+        TemplateBox[{"\"{E, \"", 
+          SubscriptBox[
+           StyleBox["\"C\"", Italic, StripOnInput -> False], "\"2z\""], 
+          "\" \"", 
+          StyleBox["\"T\"", Italic, StripOnInput -> False], "\"}\""}, 
+         "RowDefault"]},
+       "RowDefault"],
+      StripOnInput->False,
+      FontSize->12], "\[SpanFromLeft]", "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]"},
+    {
+     StyleBox["\<\"Index\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"Element  {S (T) | R | t}\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"spin S\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"space R\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"t\"\>",
+      StripOnInput->False,
+      FontWeight->Bold]},
+    {"1", 
+     TemplateBox[{"\"{ \"", 
+       StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+       StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+       TemplateBox[{"\"(\"", 
+         TemplateBox[{
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> True],
+            "\",\"", 
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> True],
+            "\",\"", 
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+            True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+      "RowDefault"], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}]},
+    {"2", 
+     TemplateBox[{"\"{ \"", 
+       SubscriptBox[
+        StyleBox["\"C\"", Italic, StripOnInput -> False], 
+        TemplateBox[{"3", "\"z\""}, "RowDefault"]], "\" | \"", 
+       StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+       TemplateBox[{"\"(\"", 
+         TemplateBox[{
+           TagBox[
+            FormBox[
+             FractionBox["1", "3"], TraditionalForm], TraditionalForm, 
+            Editable -> True], "\",\"", 
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> True],
+            "\",\"", 
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+            True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+      "RowDefault"], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           FractionBox["1", "2"]}], 
+          RowBox[{"-", 
+           FractionBox[
+            SqrtBox["3"], "2"]}], "0"},
+         {
+          FractionBox[
+           SqrtBox["3"], "2"], 
+          RowBox[{"-", 
+           FractionBox["1", "2"]}], "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     RowBox[{"{", 
+      RowBox[{
+       FractionBox["1", "3"], ",", "0", ",", "0"}], "}"}]},
+    {"3", 
+     TemplateBox[{"\"{ \"", 
+       TemplateBox[{
+         SubscriptBox[
+          StyleBox["\"C\"", Italic, StripOnInput -> False], 
+          TemplateBox[{"3", "\"z\""}, "RowDefault"]], 
+         RowBox[{"-", "1"}]}, "Superscript", SyntaxForm -> SuperscriptBox], 
+       "\" | \"", 
+       StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+       TemplateBox[{"\"(\"", 
+         TemplateBox[{
+           TagBox[
+            FormBox[
+             FractionBox["2", "3"], TraditionalForm], TraditionalForm, 
+            Editable -> True], "\",\"", 
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> True],
+            "\",\"", 
+           TagBox[
+            FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+            True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+      "RowDefault"], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           FractionBox["1", "2"]}], 
+          FractionBox[
+           SqrtBox["3"], "2"], "0"},
+         {
+          RowBox[{"-", 
+           FractionBox[
+            SqrtBox["3"], "2"]}], 
+          RowBox[{"-", 
+           FractionBox["1", "2"]}], "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     RowBox[{"{", 
+      RowBox[{
+       FractionBox["2", "3"], ",", "0", ",", "0"}], "}"}]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Center}}},
+   GridBoxBackground->{
+    "Columns" -> {{None}}, 
+     "RowsIndexed" -> {
+      1 -> RGBColor[0.92, 0.92, 1.], 2 -> RGBColor[0.96, 0.96, 1.], 3 -> 
+       RGBColor[1., 1., 0.9]}},
+   GridBoxDividers->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{
+    "Columns" -> {4.5, Automatic, Automatic, Automatic, Automatic}, 
+     "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.2}}, "Rows" -> {{1.}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{{3.994447685109056*^9, 3.994447696335753*^9}},
+ CellLabel->"Out[7]=",ExpressionUUID->"6be4d829-efa0-4b65-9ef7-637779a08ad6"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Construct lattice constants from spatial rotations", "Section",
+ CellChangeTimes->{{3.994447707458693*^9, 
+  3.994447709982833*^9}},ExpressionUUID->"4b0de5a9-4047-49bd-a1a9-\
+8c89b0b9993a"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"SpinLayerLatticeConstantGrid", "[", "\"\<164.1.2.1.L.1\>\"", 
+  "]"}]], "Input",
+ CellLabel->"In[8]:=",ExpressionUUID->"01c82e87-2536-4557-ad94-bbac762628b5"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     StyleBox["\<\"164.1.2.1.L.1\"\>",
+      StripOnInput->False,
+      FontSize->15,
+      FontWeight->Bold], "\[SpanFromLeft]"},
+    {
+     StyleBox["\<\"Bravais lattice\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\<\"Hexagonal\"\>"},
+    {
+     StyleBox["\<\"spatial point-group order\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "12"},
+    {
+     StyleBox["\<\"lattice-constant relations\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     TagBox[
+      FormBox[
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"b", "\[LongEqual]", "a"}], ",", 
+         RowBox[{"\[Gamma]", "\[LongEqual]", 
+          FractionBox[
+           RowBox[{"2", " ", "\[Pi]"}], "3"]}]}], "}"}],
+       TraditionalForm],
+      TraditionalForm,
+      Editable->True]},
+    {
+     StyleBox["\<\"independent parameters\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     TagBox[
+      FormBox[
+       RowBox[{"{", "a", "}"}],
+       TraditionalForm],
+      TraditionalForm,
+      Editable->True]},
+    {
+     StyleBox["\<\"Cartesian basis (columns)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"a", 
+          RowBox[{"-", 
+           FractionBox["a", "2"]}]},
+         {"0", 
+          FractionBox[
+           RowBox[{
+            SqrtBox["3"], " ", "a"}], "2"]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {Left, Center}, "Rows" -> {{Center}}},
+   GridBoxBackground->{
+    "Columns" -> {{None}}, "RowsIndexed" -> {1 -> RGBColor[0.92, 0.92, 1.]}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.2}}, "Rows" -> {{1.}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{3.994447722339427*^9},
+ CellLabel->"Out[8]=",ExpressionUUID->"09b7f654-2187-46cb-9f7a-c962f50e1f2d"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Find high symmetry  k  points", "Section",
+ CellChangeTimes->{{3.994447728518149*^9, 
+  3.994447744100176*^9}},ExpressionUUID->"f36dcc7d-2fa4-4242-92ae-\
+a6a3891471cc"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"hsp2D", " ", "=", " ", 
+   RowBox[{
+   "SpinLayerFindHighSymmetryK", "[", "\"\<156.1.1.1.L.1\>\"", "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{"Grid", "[", 
+  RowBox[{
+   RowBox[{"Prepend", "[", 
+    RowBox[{
+     RowBox[{"KeyValueMap", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"#1", ",", " ", 
+          RowBox[{"Length", "[", "#2", "]"}], ",", " ", 
+          RowBox[{"Column", "[", "#2", "]"}]}], "}"}], " ", "&"}], ",", " ", 
+       "hsp2D"}], "]"}], ",", " ", 
+     RowBox[{"{", 
+      RowBox[{
+      "\"\<type\>\"", ",", " ", "\"\<count\>\"", ",", " ", 
+       "\"\<representatives\>\""}], "}"}]}], "]"}], ",", " ", 
+   RowBox[{"Frame", " ", "->", " ", "All"}]}], "]"}]}], "Input",
+ CellChangeTimes->{3.9944478232693033`*^9},
+ CellLabel->"In[22]:=",ExpressionUUID->"1c3f4859-d2bb-4a33-bd20-c9bd2a110260"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"type\"\>", "\<\"count\"\>", "\<\"representatives\"\>"},
+    {"\<\"p\"\>", "6", 
+     TagBox[GridBox[{
+        {
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0"}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{"0", ",", 
+           FractionBox["1", "2"]}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           FractionBox["1", "3"], ",", 
+           FractionBox["1", "3"]}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           FractionBox["1", "2"], ",", "0"}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           FractionBox["1", "2"], ",", 
+           FractionBox["1", "2"]}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           FractionBox["2", "3"], ",", 
+           FractionBox["2", "3"]}], "}"}]}
+       },
+       DefaultBaseStyle->"Column",
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+      "Column"]},
+    {"\<\"l\"\>", "6", 
+     TagBox[GridBox[{
+        {
+         RowBox[{"{", 
+          RowBox[{"0", ",", "q1"}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"-", "2"}], " ", "q1"}], ",", "q1"}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"-", "q1"}], ",", "q1"}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"-", "q1"}], ",", 
+           RowBox[{"2", " ", "q1"}]}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{"q1", ",", "0"}], "}"}]},
+        {
+         RowBox[{"{", 
+          RowBox[{"q1", ",", "q1"}], "}"}]}
+       },
+       DefaultBaseStyle->"Column",
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+      "Column"]},
+    {"\<\"plane\"\>", "1", 
+     TagBox[GridBox[{
+        {
+         RowBox[{"{", 
+          RowBox[{"q1", ",", "q2"}], "}"}]}
+       },
+       DefaultBaseStyle->"Column",
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+      "Column"]}
+   },
+   AutoDelete->False,
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{3.994447749944428*^9, 3.994447824441474*^9},
+ CellLabel->"Out[23]=",ExpressionUUID->"1677f09b-0a40-4bec-84c4-99673592322d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Corepresentation  matrices", "Subsection",
+ CellChangeTimes->{{3.994447758353218*^9, 
+  3.9944477684730463`*^9}},ExpressionUUID->"1d4e96a7-0811-4b01-8bb9-\
+ad5943627b92"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"collinearResult", " ", "=", " ", 
+   RowBox[{"ComputeSpinLayerCorepresentations", "[", 
+    RowBox[{"\"\<156.1.1.1.L.1\>\"", ",", " ", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"2", "/", "3"}], ",", " ", 
+       RowBox[{"2", "/", "3"}]}], "}"}], ",", " ", "\"\<Double\>\""}], 
+    "]"}]}], ";"}], "\n", 
+ RowBox[{"SpinLayerCorepresentationOperationGrid", "[", 
+  RowBox[{"collinearResult", ",", " ", 
+   RowBox[{"\"\<WeightParameters\>\"", " ", "->", " ", "m"}], ",", " ", 
+   RowBox[{"\"\<Theta\>\"", " ", "->", " ", "\[Theta]"}], ",", " ", 
+   RowBox[{"\"\<OperationIndices\>\"", " ", "->", " ", "All"}]}], 
+  "]"}]}], "Input",
+ CellChangeTimes->{{3.994447776888535*^9, 3.994447814451295*^9}, {
+  3.9944478558915157`*^9, 3.994447856700017*^9}},
+ CellLabel->"In[28]:=",ExpressionUUID->"4e92716c-2048-4c65-8705-a78daa366268"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     StyleBox["\<\"Index\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     StyleBox["1",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["2",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["3",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["4",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["5",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["6",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      OverscriptBox["1", "\<\"_\"\>"],
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      OverscriptBox["2", "\<\"_\"\>"],
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      OverscriptBox["3", "\<\"_\"\>"],
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      OverscriptBox["4", "\<\"_\"\>"],
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      OverscriptBox["5", "\<\"_\"\>"],
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      OverscriptBox["6", "\<\"_\"\>"],
+      StripOnInput->False,
+      FontWeight->Bold]},
+    {
+     StyleBox["\<\"spin S (Cartesian)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", 
+          RowBox[{"-", "1"}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {
+     StyleBox["\<\"space R (fractional)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"1", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", "1"}], "1", "0"},
+         {
+          RowBox[{"-", "1"}], "0", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {
+          RowBox[{"-", "1"}], "0", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", "1"}], "1", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"1", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {"1", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", "1"}], "1", "0"},
+         {
+          RowBox[{"-", "1"}], "0", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"0", 
+          RowBox[{"-", "1"}], "0"},
+         {
+          RowBox[{"-", "1"}], "0", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", "1"}], "1", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"1", 
+          RowBox[{"-", "1"}], "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {
+     StyleBox["\<\"t (fractional)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}]},
+    {
+     StyleBox["\<\"No.\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"corep\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"case\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"dim\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, "RowDefault"]], 
+        "\" | \"", 
+        StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, "RowDefault"]], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"3", 
+           TemplateBox[{"\"[\"", 
+             
+             TemplateBox[{"\"0\"", "\" \"", "\"0\"", "\" \"", "\"1\""}, 
+              "RowDefault"], "\"]\""}, "RowDefault"]}, "RowDefault"]], 
+        "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, "RowDefault"]], 
+        "\" | \"", 
+        TemplateBox[{
+          SubscriptBox[
+           StyleBox["\"C\"", Italic, StripOnInput -> False], 
+           TemplateBox[{"3", 
+             TemplateBox[{"\"[\"", 
+               
+               TemplateBox[{"\"0\"", "\" \"", "\"0\"", "\" \"", "\"1\""}, 
+                "RowDefault"], "\"]\""}, "RowDefault"]}, "RowDefault"]], 
+          RowBox[{"-", "1"}]}, "Superscript", SyntaxForm -> SuperscriptBox], 
+        "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        TemplateBox[{
+          TemplateBox[{
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"2", "\"x\""}, "RowDefault"]], "\" \"", 
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             
+             TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, 
+              "RowDefault"]]}, "RowDefault"], "\" \"", 
+          StyleBox["\"T\"", Italic, 
+           RGBColor[
+            Rational[2, 3], 0, 0], StripOnInput -> False]}, "RowDefault"], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"m\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"(\"", 
+           
+           TemplateBox[{"\"1\"", "\" \"", "\"1\"", "\" \"", "\"0\""}, 
+            "RowDefault"], "\")\""}, "RowDefault"]], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        TemplateBox[{
+          TemplateBox[{
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"2", "\"x\""}, "RowDefault"]], "\" \"", 
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             
+             TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, 
+              "RowDefault"]]}, "RowDefault"], "\" \"", 
+          StyleBox["\"T\"", Italic, 
+           RGBColor[
+            Rational[2, 3], 0, 0], StripOnInput -> False]}, "RowDefault"], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"m\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"(\"", 
+           
+           TemplateBox[{"\"2\"", "\" \"", "\"-1\"", "\" \"", "\"0\""}, 
+            "RowDefault"], "\")\""}, "RowDefault"]], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        TemplateBox[{
+          TemplateBox[{
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"2", "\"x\""}, "RowDefault"]], "\" \"", 
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             
+             TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, 
+              "RowDefault"]]}, "RowDefault"], "\" \"", 
+          StyleBox["\"T\"", Italic, 
+           RGBColor[
+            Rational[2, 3], 0, 0], StripOnInput -> False]}, "RowDefault"], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"m\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"(\"", 
+           
+           TemplateBox[{"\"1\"", "\" \"", "\"-2\"", "\" \"", "\"0\""}, 
+            "RowDefault"], "\")\""}, "RowDefault"]], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", 
+           RowBox[{
+             RowBox[{"2", " ", "\[Pi]"}], "+", "\[Theta]"}], "\")\""}, 
+          "RowDefault"]], "\" | \"", 
+        StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", 
+           RowBox[{
+             RowBox[{"2", " ", "\[Pi]"}], "+", "\[Theta]"}], "\")\""}, 
+          "RowDefault"]], "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"3", 
+           TemplateBox[{"\"[\"", 
+             
+             TemplateBox[{"\"0\"", "\" \"", "\"0\"", "\" \"", "\"1\""}, 
+              "RowDefault"], "\"]\""}, "RowDefault"]}, "RowDefault"]], 
+        "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", 
+           RowBox[{
+             RowBox[{"2", " ", "\[Pi]"}], "+", "\[Theta]"}], "\")\""}, 
+          "RowDefault"]], "\" | \"", 
+        TemplateBox[{
+          SubscriptBox[
+           StyleBox["\"C\"", Italic, StripOnInput -> False], 
+           TemplateBox[{"3", 
+             TemplateBox[{"\"[\"", 
+               
+               TemplateBox[{"\"0\"", "\" \"", "\"0\"", "\" \"", "\"1\""}, 
+                "RowDefault"], "\"]\""}, "RowDefault"]}, "RowDefault"]], 
+          RowBox[{"-", "1"}]}, "Superscript", SyntaxForm -> SuperscriptBox], 
+        "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        TemplateBox[{
+          TemplateBox[{
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"2", "\"x\""}, "RowDefault"]], "\" \"", 
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"\"z\"", "\"(\"", 
+               RowBox[{
+                 RowBox[{"2", " ", "\[Pi]"}], "+", "\[Theta]"}], "\")\""}, 
+              "RowDefault"]]}, "RowDefault"], "\" \"", 
+          StyleBox["\"T\"", Italic, 
+           RGBColor[
+            Rational[2, 3], 0, 0], StripOnInput -> False]}, "RowDefault"], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"m\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"(\"", 
+           
+           TemplateBox[{"\"1\"", "\" \"", "\"1\"", "\" \"", "\"0\""}, 
+            "RowDefault"], "\")\""}, "RowDefault"]], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        TemplateBox[{
+          TemplateBox[{
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"2", "\"x\""}, "RowDefault"]], "\" \"", 
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"\"z\"", "\"(\"", 
+               RowBox[{
+                 RowBox[{"2", " ", "\[Pi]"}], "+", "\[Theta]"}], "\")\""}, 
+              "RowDefault"]]}, "RowDefault"], "\" \"", 
+          StyleBox["\"T\"", Italic, 
+           RGBColor[
+            Rational[2, 3], 0, 0], StripOnInput -> False]}, "RowDefault"], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"m\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"(\"", 
+           
+           TemplateBox[{"\"2\"", "\" \"", "\"-1\"", "\" \"", "\"0\""}, 
+            "RowDefault"], "\")\""}, "RowDefault"]], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        TemplateBox[{
+          TemplateBox[{
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"2", "\"x\""}, "RowDefault"]], "\" \"", 
+            SubscriptBox[
+             StyleBox["\"C\"", Italic, StripOnInput -> False], 
+             TemplateBox[{"\"z\"", "\"(\"", 
+               RowBox[{
+                 RowBox[{"2", " ", "\[Pi]"}], "+", "\[Theta]"}], "\")\""}, 
+              "RowDefault"]]}, "RowDefault"], "\" \"", 
+          StyleBox["\"T\"", Italic, 
+           RGBColor[
+            Rational[2, 3], 0, 0], StripOnInput -> False]}, "RowDefault"], 
+        "\" | \"", 
+        SubscriptBox[
+         StyleBox["\"m\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"(\"", 
+           TemplateBox[{"\"1\"", "\" \"", "\"-2\"", "\" \"", "\"0\""}, 
+            "RowDefault"], "\")\""}, "RowDefault"]], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold]},
+    {"1", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"1", "\",\"", "m"},
+       "RowDefault"]], "\<\"a\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{"\[ImaginaryI]", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{"\[ImaginaryI]", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{"\[ImaginaryI]", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {"2", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"2", "\",\"", "m"},
+       "RowDefault"]], "\<\"a\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"2", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"1", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{"\[ImaginaryI]", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"1", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"2", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"2", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"1", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"1", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"2", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {"3", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"3", "\",\"", "m"},
+       "RowDefault"]], "\<\"a\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"1", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"2", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{"\[ImaginaryI]", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", "2"], "+", "m"}], ")"}], " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"2", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"1", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"1", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"2", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"2", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"1", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{"\[ImaginaryI]", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", "2"], "+", "m"}], ")"}], " ", 
+             "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Center}}},
+   GridBoxBackground->{
+    "Columns" -> {{None}}, 
+     "RowsIndexed" -> {
+      1 -> RGBColor[1., 1., 0.9], 2 -> RGBColor[1., 1., 0.9], 3 -> 
+       RGBColor[1., 1., 0.9], 4 -> RGBColor[1., 1., 0.9], 5 -> 
+       RGBColor[1., 1., 0.9], 6 -> RGBColor[0.91, 1., 0.91], 7 -> 
+       RGBColor[0.91, 1., 0.91], 8 -> RGBColor[0.91, 1., 0.91]}},
+   GridBoxDividers->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.2}}, "Rows" -> {{1.}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{{3.994447774507064*^9, 3.994447857197154*^9}},
+ CellLabel->"Out[29]=",ExpressionUUID->"90ca5a0d-3663-4d97-9433-0c8405811294"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Compute  spin  space  group  corepresentations  with  GAP", "Section",
+ CellChangeTimes->{{3.994447894277048*^9, 
+  3.9944479056951733`*^9}},ExpressionUUID->"3871e3eb-1dff-49b7-9678-\
+00e462c6df20"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"identity3GAP", " ", "=", " ", 
+   RowBox[{"IdentityMatrix", "[", "3", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"zero3GAP", " ", "=", " ", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", " ", "0", ",", " ", "0"}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"k3DGAP", " ", "=", " ", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", " ", "0", ",", " ", 
+     RowBox[{"1", "/", "3"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"ssg3DGAP", " ", "=", " ", 
+   RowBox[{"<|", 
+    RowBox[{
+     RowBox[{"\"\<H\>\"", " ", "->", " ", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"identity3GAP", ",", " ", "zero3GAP"}], "}"}], ",", " ", 
+        RowBox[{"{", 
+         RowBox[{"identity3GAP", ",", " ", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", " ", "0", ",", " ", 
+            RowBox[{"1", "/", "2"}]}], "}"}]}], "}"}]}], "}"}]}], ",", " ", 
+     RowBox[{"\"\<Q\>\"", " ", "->", " ", 
+      RowBox[{"{", 
+       RowBox[{"{", 
+        RowBox[{
+        "identity3GAP", ",", " ", "identity3GAP", ",", " ", "zero3GAP"}], 
+        "}"}], "}"}]}]}], "|>"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"database3DGAP", " ", "=", " ", 
+   RowBox[{"<|", 
+    RowBox[{
+    "\"\<Synthetic3DHalfTranslation\>\"", " ", "->", " ", "ssg3DGAP"}], 
+    "|>"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"preparedStructure3DGAP", " ", "=", " ", 
+   RowBox[{"CollinearCInfinityOptimized`PrepareCollinearKStructure", "[", 
+    RowBox[{
+    "\"\<Synthetic3DHalfTranslation\>\"", ",", " ", "k3DGAP", ",", " ", 
+     "database3DGAP"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"descriptors3DGAP", " ", "=", " ", 
+   RowBox[{"DeleteDuplicates", " ", "@", " ", 
+    RowBox[{"Values", "[", 
+     RowBox[{
+     "preparedStructure3DGAP", "[", "\"\<ProjectiveDescriptors\>\"", "]"}], 
+     "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"gapRun3D", " ", "=", " ", 
+   RowBox[{"SpinLayerGAPBackend`RunGAPProjectiveRepresentations", "[", 
+    RowBox[{"descriptors3DGAP", ",", " ", 
+     RowBox[{
+     "\"\<GAPImplementation\>\"", " ", "->", " ", "\"\<Optimized\>\""}], ",", 
+     " ", 
+     RowBox[{"\"\<ProgressReporting\>\"", " ", "->", " ", "True"}]}], "]"}]}],
+   ";"}], "\n", 
+ RowBox[{
+  RowBox[{"prepared3DGAP", " ", "=", " ", 
+   RowBox[{
+   "CollinearCInfinityOptimized`AttachCollinearFiniteRepresentations", "[", 
+    RowBox[{"preparedStructure3DGAP", ",", " ", 
+     RowBox[{"gapRun3D", "[", "\"\<Entries\>\"", "]"}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"corep3DGAP", " ", "=", " ", 
+   RowBox[{"Join", "[", 
+    RowBox[{
+     RowBox[{
+     "CollinearCInfinityOptimized`CollinearCInfinityCorepPrepared", "[", 
+      RowBox[{"prepared3DGAP", ",", " ", "\"\<Single\>\""}], "]"}], ",", " ", 
+     
+     RowBox[{"<|", 
+      RowBox[{
+       RowBox[{"\"\<MagneticType\>\"", " ", "->", " ", "\"\<Collinear\>\""}], 
+       ",", " ", 
+       RowBox[{"\"\<ProjectionSource\>\"", " ", "->", " ", "\"\<GAP\>\""}], 
+       ",", " ", 
+       RowBox[{"\"\<GAPExecutedQ\>\"", " ", "->", " ", "True"}], ",", " ", 
+       RowBox[{"\"\<GAPRunReport\>\"", " ", "->", " ", 
+        RowBox[{"gapRun3D", "[", "\"\<Report\>\"", "]"}]}]}], "|>"}]}], 
+    "]"}]}], ";"}], "\n", 
+ RowBox[{"SpinLayerCorepresentationOperationGrid", "[", 
+  RowBox[{"corep3DGAP", ",", " ", 
+   RowBox[{"\"\<OperationIndices\>\"", " ", "->", " ", "All"}], ",", " ", 
+   RowBox[{"\"\<ExpandDoubleGroup\>\"", " ", "->", " ", "False"}], ",", " ", 
+   RowBox[{"\"\<WeightParameters\>\"", " ", "->", " ", "m"}], ",", " ", 
+   RowBox[{"\"\<Theta\>\"", " ", "->", " ", "\[Theta]"}]}], "]"}]}], "Input",
+ CellChangeTimes->{{3.994447876960043*^9, 3.994447878387513*^9}, 
+   3.9944479359458027`*^9},
+ CellLabel->"In[52]:=",ExpressionUUID->"f586479b-0ffa-499e-896e-39ad1127e785"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData["\<\"[SpinLayerCorepresentations/GAP] GAP executable: \
+/Users/zhang/bin/gap\"\>"], "Print",
+ CellChangeTimes->{{3.994447879049224*^9, 3.994447906882635*^9}, 
+   3.9944479372378387`*^9},
+ CellLabel->
+  "\:6b63\:5728\:8ba1\:7b97In[52]:=",ExpressionUUID->"95b9c411-d7be-4d74-9b27-\
+aa2a3e983b9b"],
+
+Cell[BoxData["\<\"[SpinLayerCorepresentations/GAP] Starting Optimized \
+calculation; projective descriptors: 1.\"\>"], "Print",
+ CellChangeTimes->{{3.994447879049224*^9, 3.994447906882635*^9}, 
+   3.994447937238412*^9},
+ CellLabel->
+  "\:6b63\:5728\:8ba1\:7b97In[52]:=",ExpressionUUID->"2309c01c-b0ec-48ee-88db-\
+76589ccf534c"],
+
+Cell[BoxData["\<\"[SpinLayerCorepresentations/GAP] Extension-group orders: \
+{2}; maximum: 2.\"\>"], "Print",
+ CellChangeTimes->{{3.994447879049224*^9, 3.994447906882635*^9}, 
+   3.9944479372389517`*^9},
+ CellLabel->
+  "\:6b63\:5728\:8ba1\:7b97In[52]:=",ExpressionUUID->"80e98455-a33b-47d0-9105-\
+dd82e22cb4ca"],
+
+Cell[BoxData["\<\"[SpinLayerCorepresentations/GAP] Runtime note: \
+extension-group order 2048 may require about 10 hours (hardware dependent).\"\
+\>"], "Print",
+ CellChangeTimes->{{3.994447879049224*^9, 3.994447906882635*^9}, 
+   3.994447937239317*^9},
+ CellLabel->
+  "\:6b63\:5728\:8ba1\:7b97In[52]:=",ExpressionUUID->"cd1f41a6-3537-46f0-b8b3-\
+37ef63651cb3"],
+
+Cell[BoxData["\<\"[SpinLayerCorepresentations/GAP] GAP calculation completed \
+in 1.033 seconds.\"\>"], "Print",
+ CellChangeTimes->{{3.994447879049224*^9, 3.994447906882635*^9}, 
+   3.994447938267767*^9},
+ CellLabel->
+  "\:6b63\:5728\:8ba1\:7b97In[52]:=",ExpressionUUID->"e518237d-e33c-4572-b33d-\
+4c854805651e"]
+}, Open  ]],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     StyleBox["\<\"Index\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     StyleBox["1",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["2",
+      StripOnInput->False,
+      FontWeight->Bold]},
+    {
+     StyleBox["\<\"spin S (Cartesian)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {
+     StyleBox["\<\"space R (fractional)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1", "0", "0"},
+         {"0", "1", "0"},
+         {"0", "0", "1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {
+     StyleBox["\<\"t (fractional)\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], "\[SpanFromLeft]", "\[SpanFromLeft]", 
+     "\[SpanFromLeft]", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", 
+       FractionBox["1", "2"]}], "}"}]},
+    {
+     StyleBox["\<\"No.\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"corep\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"case\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox["\<\"dim\"\>",
+      StripOnInput->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, "RowDefault"]], 
+        "\" | \"", 
+        StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True]}, "RowDefault"], "\")\""}, "RowDefault"], "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold], 
+     StyleBox[
+      TemplateBox[{"\"{ \"", 
+        SubscriptBox[
+         StyleBox["\"C\"", Italic, StripOnInput -> False], 
+         TemplateBox[{"\"z\"", "\"(\"", "\[Theta]", "\")\""}, "RowDefault"]], 
+        "\" | \"", 
+        StyleBox["\"E\"", Italic, StripOnInput -> False], "\" | \"", 
+        TemplateBox[{"\"(\"", 
+          TemplateBox[{
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox["0", TraditionalForm], TraditionalForm, Editable -> 
+             True], "\",\"", 
+            TagBox[
+             FormBox[
+              FractionBox["1", "2"], TraditionalForm], TraditionalForm, 
+             Editable -> True]}, "RowDefault"], "\")\""}, "RowDefault"], 
+        "\" }\""},
+       "RowDefault"],
+      StripOnInput->False,
+      LineBreakWithin->False,
+      FontWeight->Bold]},
+    {"1", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"1", "\",\"", "0"},
+       "RowDefault"]], "\<\"-\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{"-", 
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"2", "/", "3"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {"2", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"2", "\",\"", "0"},
+       "RowDefault"]], "\<\"-\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {"1"}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox[
+           RowBox[{"(", 
+            RowBox[{"-", "1"}], ")"}], 
+           RowBox[{"2", "/", "3"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {"3", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"3", "\",\"", "m"},
+       "RowDefault"]], "\<\"-\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", "m", " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           RowBox[{"-", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"-", "1"}], ")"}], 
+             RowBox[{"2", "/", "3"}]]}], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", "m", " ", "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]},
+    {"4", 
+     SubscriptBox[
+      StyleBox["\<\"D\"\>",
+       StripOnInput->False,
+       FontSlant->Italic], 
+      TemplateBox[{"4", "\",\"", "m"},
+       "RowDefault"]], "\<\"-\"\>", "1", 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          SuperscriptBox["\[ExponentialE]", 
+           RowBox[{
+            RowBox[{"-", "\[ImaginaryI]"}], " ", "m", " ", "\[Theta]"}]]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]], 
+     TagBox[
+      RowBox[{"(", "\[NoBreak]", GridBox[{
+         {
+          RowBox[{
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"-", "1"}], ")"}], 
+            RowBox[{"2", "/", "3"}]], " ", 
+           SuperscriptBox["\[ExponentialE]", 
+            RowBox[{
+             RowBox[{"-", "\[ImaginaryI]"}], " ", "m", " ", "\[Theta]"}]]}]}
+        },
+        GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+        GridBoxSpacings->{"Columns" -> {
+            Offset[0.27999999999999997`], {
+             Offset[0.7]}, 
+            Offset[0.27999999999999997`]}, "Rows" -> {
+            Offset[0.2], {
+             Offset[0.4]}, 
+            Offset[0.2]}}], "\[NoBreak]", ")"}],
+      Function[BoxForm`e$, 
+       MatrixForm[BoxForm`e$]]]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Center}}},
+   GridBoxBackground->{
+    "Columns" -> {{None}}, 
+     "RowsIndexed" -> {
+      1 -> RGBColor[1., 1., 0.9], 2 -> RGBColor[1., 1., 0.9], 3 -> 
+       RGBColor[1., 1., 0.9], 4 -> RGBColor[1., 1., 0.9], 5 -> 
+       RGBColor[1., 1., 0.9], 6 -> RGBColor[0.95, 0.95, 0.95], 7 -> 
+       RGBColor[0.95, 0.95, 0.95], 8 -> RGBColor[0.95, 0.95, 0.95], 9 -> 
+       RGBColor[0.95, 0.95, 0.95]}},
+   GridBoxDividers->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{1.2}}, "Rows" -> {{1.}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{{3.994447880541902*^9, 3.99444790792099*^9}, 
+   3.9944479383240137`*^9},
+ CellLabel->"Out[62]=",ExpressionUUID->"6f8161aa-3e88-4da7-bb68-e6cc842e6eea"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1477, 883},
+WindowMargins->{{Automatic, -110}, {5, Automatic}},
+FrontEndVersion->"14.0 for Mac OS X ARM (64-bit) (2023\:5e7412\:670812\:65e5)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"b8662ed7-7f8b-4491-8ef3-b6b6f76b4cdf"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 157, 3, 101, "Section",ExpressionUUID->"65a5bd69-69aa-4b9c-af7c-7f7d3f80616c"],
+Cell[CellGroupData[{
+Cell[762, 29, 674, 18, 140, "Input",ExpressionUUID->"a5ee343f-b039-4105-9bd5-a2dad9d6ab87"],
+Cell[1439, 49, 290, 4, 52, "Output",ExpressionUUID->"46478a18-93fb-4b62-8275-17dbc66b4d46"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1778, 59, 175, 3, 101, "Section",ExpressionUUID->"e3415dbc-f1a6-46cf-bfc8-da7ffc5f93e1"],
+Cell[1956, 64, 172, 3, 46, "Input",ExpressionUUID->"c0198f53-8fb4-47df-b5de-942b741d43a6"],
+Cell[CellGroupData[{
+Cell[2153, 71, 304, 5, 46, "Input",ExpressionUUID->"15ba1e51-9172-4891-b5ea-30fff0eacb53"],
+Cell[2460, 78, 2131, 55, 601, "Output",ExpressionUUID->"7c988ac3-9e96-42b9-8bb1-d4ea0fbfd160"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4640, 139, 182, 3, 101, "Section",ExpressionUUID->"e6a2e1ce-1bb4-4408-b3a9-b0bf76c421fa"],
+Cell[CellGroupData[{
+Cell[4847, 146, 250, 4, 46, "Input",ExpressionUUID->"06ffa3ca-094b-4e65-841e-e30f35526a56"],
+Cell[5100, 152, 8335, 234, 473, "Output",ExpressionUUID->"6be4d829-efa0-4b65-9ef7-637779a08ad6"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[13484, 392, 195, 3, 101, "Section",ExpressionUUID->"4b0de5a9-4047-49bd-a1a9-8c89b0b9993a"],
+Cell[CellGroupData[{
+Cell[13704, 399, 182, 3, 46, "Input",ExpressionUUID->"01c82e87-2536-4557-ad94-bbac762628b5"],
+Cell[13889, 404, 2383, 74, 321, "Output",ExpressionUUID->"09b7f654-2187-46cb-9f7a-c962f50e1f2d"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[16321, 484, 174, 3, 101, "Section",ExpressionUUID->"f36dcc7d-2fa4-4242-92ae-a6a3891471cc"],
+Cell[CellGroupData[{
+Cell[16520, 491, 872, 24, 109, "Input",ExpressionUUID->"1c3f4859-d2bb-4a33-bd20-c9bd2a110260"],
+Cell[17395, 517, 2531, 82, 465, "Output",ExpressionUUID->"1677f09b-0a40-4bec-84c4-99673592322d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19963, 604, 176, 3, 81, "Subsection",ExpressionUUID->"1d4e96a7-0811-4b01-8bb9-ad5943627b92"],
+Cell[CellGroupData[{
+Cell[20164, 611, 869, 18, 109, "Input",ExpressionUUID->"4e92716c-2048-4c65-8705-a78daa366268"],
+Cell[21036, 631, 63323, 1770, 509, "Output",ExpressionUUID->"90ca5a0d-3663-4d97-9433-0c8405811294"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[84420, 2408, 204, 3, 101, "Section",ExpressionUUID->"3871e3eb-1dff-49b7-9678-00e462c6df20"],
+Cell[CellGroupData[{
+Cell[84649, 2415, 3758, 94, 574, "Input",ExpressionUUID->"f586479b-0ffa-499e-896e-39ad1127e785"],
+Cell[CellGroupData[{
+Cell[88432, 2513, 307, 6, 36, "Print",ExpressionUUID->"95b9c411-d7be-4d74-9b27-aa2a3e983b9b"],
+Cell[88742, 2521, 327, 6, 36, "Print",ExpressionUUID->"2309c01c-b0ec-48ee-88db-76589ccf534c"],
+Cell[89072, 2529, 311, 6, 36, "Print",ExpressionUUID->"80e98455-a33b-47d0-9105-dd82e22cb4ca"],
+Cell[89386, 2537, 360, 7, 36, "Print",ExpressionUUID->"cd1f41a6-3537-46f0-b8b3-37ef63651cb3"],
+Cell[89749, 2546, 312, 6, 36, "Print",ExpressionUUID->"e518237d-e33c-4572-b33d-4c854805651e"]
+}, Open  ]],
+Cell[90076, 2555, 12166, 346, 521, "Output",ExpressionUUID->"6f8161aa-3e88-4da7-bb68-e6cc842e6eea"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
