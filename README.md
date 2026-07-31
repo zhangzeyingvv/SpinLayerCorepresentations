@@ -77,7 +77,3 @@ available through `ComputeSpinLayerCorepresentationsWithGAP`.
 
 See [Resources/Examples.nb](Resources/Examples.nb) for a complete executable
 notebook.
-
-Developer utilities and regression tests are stored in the repository's
-top-level `Scripts` and `Tests` directories and are not included in the
-installed paclet.
