@@ -49,9 +49,11 @@ SpinLayerCorepresentationOperationGrid[r]
 Each row is a corepresentation and each column is a symmetry operation.
 Use `"Single"` for single-valued corepresentations. GAP is optional.
 
-## Data source
+## Data sources
 
-The 3D parent group IDs come from [SSGCorep](https://doi.org/10.3724/psde-20260003).
+The 3D parent group IDs come from [SSGCorep](https://doi.org/10.3724/psde-20260003)
+for the current catalogue and from [MOM2SSG](https://github.com/zine-phy/MOM2SSG)
+for the legacy catalogue.
 
 ## Citation
 
