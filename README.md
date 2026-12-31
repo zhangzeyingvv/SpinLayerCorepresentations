@@ -4,34 +4,6 @@
 displaying small corepresentations of collinear, coplanar, and noncoplanar spin
 layer groups.
 
-## Citation
-
-If you use SpinLayerCorepresentations in your research, please cite the following **Physical Review B** article:
-
-> Zeying Zhang, Gui-Bin Liu, Mu Tian, Run-Wu Zhang, Zhi-Ming Yu, and Yugui Yao,
-> *Spin layer groups and their corepresentations*,
-> [Phys. Rev. B **114**, 324413 (2026)](https://doi.org/10.1103/17hj-2cr2).
-
-DOI: [10.1103/17hj-2cr2](https://doi.org/10.1103/17hj-2cr2) · Preprint: [arXiv:2605.25484](https://arxiv.org/abs/2605.25484)
-
-<details>
-<summary>BibTeX</summary>
-
-```bibtex
-@article{Zhang2026SpinLayerGroups,
-  author  = {Zhang, Zeying and Liu, Gui-Bin and Tian, Mu and Zhang, Run-Wu and Yu, Zhi-Ming and Yao, Yugui},
-  title   = {Spin layer groups and their corepresentations},
-  journal = {Phys. Rev. B},
-  volume  = {114},
-  number  = {32},
-  pages   = {324413},
-  year    = {2026},
-  doi     = {10.1103/17hj-2cr2}
-}
-```
-
-</details>
-
 ## Data sources
 
 Version 0.5.0 uses Layer2D for the current 2D catalogue and v19 for the 3D parent IDs.
@@ -210,3 +182,31 @@ or open the installed copy:
 SystemOpen[FileNameJoin[{SpinLayerPackageInformation[]["PacletDirectory"],
   "Resources", "Examples.nb"}]]
 ```
+
+## Citation
+
+If you use SpinLayerCorepresentations in your research, please cite the following **Physical Review B** article:
+
+> Zeying Zhang, Gui-Bin Liu, Mu Tian, Run-Wu Zhang, Zhi-Ming Yu, and Yugui Yao,
+> *Spin layer groups and their corepresentations*,
+> [Phys. Rev. B **114**, 324413 (2026)](https://doi.org/10.1103/17hj-2cr2).
+
+DOI: [10.1103/17hj-2cr2](https://doi.org/10.1103/17hj-2cr2) · Preprint: [arXiv:2605.25484](https://arxiv.org/abs/2605.25484)
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{Zhang2026SpinLayerGroups,
+  author  = {Zhang, Zeying and Liu, Gui-Bin and Tian, Mu and Zhang, Run-Wu and Yu, Zhi-Ming and Yao, Yugui},
+  title   = {Spin layer groups and their corepresentations},
+  journal = {Phys. Rev. B},
+  volume  = {114},
+  number  = {32},
+  pages   = {324413},
+  year    = {2026},
+  doi     = {10.1103/17hj-2cr2}
+}
+```
+
+</details>
