@@ -6,7 +6,11 @@ layer groups.
 
 ## Data sources
 
-Version 0.5.0 uses Layer2D for the current 2D catalogue and v19 for the 3D parent IDs.
+Version 0.5.0 uses Layer2D for the two-dimensional catalogue and SSGCorep
+(v19) for the three-dimensional parent group IDs returned by
+`SpinLayerGroupIDs[name]["SSG"]`. The SSGCorep database is described in
+[Physical Science Data Express (2026)](https://doi.org/10.3724/psde-20260003).
+
 [zine-phy/MOM2SSG](https://github.com/zine-phy/MOM2SSG) is the original
 3D source for the legacy catalogue.
 
