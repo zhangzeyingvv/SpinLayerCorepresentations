@@ -21,16 +21,33 @@ In Mathematica 13.3 or later, run this once and select the downloaded file:
 PacletInstall[SystemDialogInput["FileOpen"]]
 ```
 
-In a fresh kernel, compute the double-valued corepresentations of `8.D5.2` at $\Gamma$:
+In a fresh kernel, browse the spin layer group (SLG) IDs and magnetic types:
 
 ```wl
 Needs["SpinLayerCorepresentations`"]
-r = ComputeSpinLayerCorepresentations["8.D5.2", {0, 0}, "Double"];
+SpinLayerGroupNamesGrid["All", "Page" -> 1]
+```
+
+Choose an ID from the **SLG** column. For example, inspect the symmetry
+operations and high-symmetry **k** points of `2.C2.1.P`:
+
+```wl
+slg = "2.C2.1.P";
+SpinLayerSymmetryOperationGrid[slg]
+SpinLayerHighSymmetryK[slg]
+```
+
+Choose a **k** point from the list, here $\Gamma = (0, 0)$, and display its
+double-valued corepresentations:
+
+```wl
+k = {0, 0};
+r = ComputeSpinLayerCorepresentations[slg, k, "Double"];
 SpinLayerCorepresentationOperationGrid[r]
 ```
 
 Each row is a corepresentation and each column is a symmetry operation.
-The package uses precomputed matrices by default, so GAP is optional.
+Use `"Single"` for single-valued corepresentations. GAP is optional.
 
 ## Data sources
 
