@@ -108,7 +108,7 @@ ComputeSpinLayerCorepresentations["1.C2.1.L",    {0, 1/2}, "Double"]
   reciprocal coordinates to 0.4.0. Apply it once to the original input.
   Four IDs were reused: `16.1.4.1.2`, `16.1.4.1.P.2`, `47.1.4.6.P.2` and
   `47.1.4.17.2`. The former `.2` entries merged into `.1`; the former `.3`
-  entries now use `.2`. See the [migration example](README.md#migrating-ids-from-03x-to-the-040-legacy-catalogue).
+  entries now use `.2`. See the [migration example](Resources/Usage.md#migrating-older-ids).
 
 ## 0.3.3 — Cache reuse and algebra checks
 
