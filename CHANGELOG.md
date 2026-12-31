@@ -2,8 +2,12 @@
 
 ## 0.5.0 — Layer2D catalogue and precomputed representations
 
-Version 0.5.0 makes Layer2D the default catalogue. It adds 875 spin layer
-groups, adopts layer-group-based IDs and uses precomputed Layer2D matrices.
+The spin layer groups were independently re-enumerated from all 80 layer
+groups, and their corepresentations were recalculated. The corresponding
+3D parent groups were identified using [SSGCorep](https://doi.org/10.3724/psde-20260003).
+
+Version 0.5.0 makes this new catalogue (Layer2D) the default. It adds 875
+spin layer groups, adopts layer-group-based IDs and uses precomputed matrices.
 The calculation and display functions keep their 0.4.0 call syntax.
 
 ### Group lists
