@@ -13,9 +13,9 @@ OperationNotationBox::usage =
 
 Begin["`Private`"];
 
-zeroArrayQ[array_] := And @@ Map[
-  TrueQ[PossibleZeroQ[#]] &,
-  Flatten[array]
+zeroArrayQ[array_] := If[ArrayQ[array, _, NumericQ],
+  Max[Abs[N[Flatten[array]]]] < 10^-10,
+  AllTrue[Flatten[array], TrueQ[PossibleZeroQ[#]] &]
 ];
 
 identityMatrixQ[matrix_] :=
@@ -28,15 +28,20 @@ minusIdentityMatrixQ[matrix_] :=
     matrix + IdentityMatrix[Length[matrix]]
   ];
 
-matrixOrder[matrix_, maximum_: 12] := SelectFirst[
+matrixOrder[matrix_, maximum_: 48] := SelectFirst[
   Range[maximum],
-  identityMatrixQ[MatrixPower[matrix, #]] &,
+  identityMatrixQ[MatrixPower[N[matrix], #]] &,
   Missing["NotFiniteOrder"]
 ];
 
 primitiveIntegerVector[vector_List] := Module[
   {rational, scale, integers, nonzero, divisor, first},
   rational = Together /@ vector;
+  (* Cartesian spin axes need not have rational direction ratios. *)
+  If[!VectorQ[rational, MatchQ[#, _Integer | _Rational]&],
+    first = SelectFirst[rational, Abs[N[#]] > 10^-10 &];
+    Return[If[N[first] < 0, -rational, rational]]
+  ];
   scale = Apply[LCM, Denominator /@ rational];
   integers = Round[scale rational];
   nonzero = DeleteCases[Abs[integers], 0];
@@ -60,6 +65,7 @@ mirrorNormal[matrix_] := Module[{basis},
     primitiveIntegerVector[First[basis]]]
 ];
 
+signedInteger[value_ /; !IntegerQ[value]] := TraditionalForm[value];
 signedInteger[value_Integer] := If[value >= 0,
   ToString[value], "-" <> ToString[Abs[value]]
 ];
@@ -91,8 +97,13 @@ orientationSign[matrix_, axis_List] := Module[
   {basis, determinants, nonzero},
   basis = IdentityMatrix[Length[matrix]];
   determinants = Det[Transpose[{#, matrix.#, axis}]] & /@ basis;
-  nonzero = Select[determinants, ! TrueQ[PossibleZeroQ[#]] &];
+  nonzero = Select[determinants, Abs[N[#]] > 10^-10 &];
   If[nonzero === {}, 0, Sign[N[First[nonzero]]]]
+];
+
+(* The angle can also be 2 or 3 times the primitive one, e.g. C5^2. *)
+rotationPower[matrix_, order_, axis_] := If[order <= 2 || !ListQ[axis], 1,
+  orientationSign[matrix, axis] Round[order ArcCos[Clip[Re[(Tr[N[matrix]]-1)/2],{-1,1}]]/(2 Pi)]
 ];
 
 rotationBox[matrix_, coordinateSystem_String] := Module[
@@ -105,12 +116,8 @@ rotationBox[matrix_, coordinateSystem_String] := Module[
     Row[{order, axisBox[axis, coordinateSystem]}]
   ];
   symbol = Subscript[Style["C", Italic], subscript];
-  If[
-    IntegerQ[order] && order > 2 && ListQ[axis] &&
-      orientationSign[matrix, axis] < 0,
-    Superscript[symbol, -1],
-    symbol
-  ]
+  With[{power = rotationPower[matrix, order, axis]},
+    If[power === 1, symbol, Superscript[symbol, power]]]
 ];
 
 mirrorBox[matrix_] := Module[{normal},
@@ -131,12 +138,8 @@ rotoinversionBox[matrix_, coordinateSystem_String] := Module[
     Row[{order, axisBox[axis, coordinateSystem]}]
   ];
   symbol = Subscript[Overscript[Style["C", Italic], "_"], subscript];
-  If[
-    IntegerQ[order] && order > 2 && ListQ[axis] &&
-      orientationSign[proper, axis] < 0,
-    Superscript[symbol, -1],
-    symbol
-  ]
+  With[{power = rotationPower[proper, order, axis]},
+    If[power === 1, symbol, Superscript[symbol, power]]]
 ];
 
 pointOperationBox[matrix_, coordinateSystem_String] := Module[
@@ -202,7 +205,7 @@ OperationNotationBox[column_Association] := operationNotationBox[column];
 
 integerVectorTeX[vector_List, left_String, right_String] := StringJoin[
   left,
-  StringRiffle[signedInteger /@ vector, "\\,"],
+  StringRiffle[If[IntegerQ[#], signedInteger[#], expressionTeX[#]] & /@ vector, "\\,"],
   right
 ];
 
@@ -231,12 +234,8 @@ rotationTeX[matrix_, coordinateSystem_String] := Module[
     MissingQ[axis], "", axisTeX[axis, coordinateSystem]
   ];
   symbol = "C_{" <> subscript <> "}";
-  If[
-    IntegerQ[order] && order > 2 && ListQ[axis] &&
-      orientationSign[matrix, axis] < 0,
-    symbol <> "^{-1}",
-    symbol
-  ]
+  With[{power = rotationPower[matrix, order, axis]},
+    If[power === 1, symbol, symbol <> "^{" <> ToString[power] <> "}"]]
 ];
 
 mirrorTeX[matrix_] := Module[{normal},
@@ -257,12 +256,8 @@ rotoinversionTeX[matrix_, coordinateSystem_String] := Module[
     MissingQ[axis], "", axisTeX[axis, coordinateSystem]
   ];
   symbol = "\\overline{C}_{" <> subscript <> "}";
-  If[
-    IntegerQ[order] && order > 2 && ListQ[axis] &&
-      orientationSign[proper, axis] < 0,
-    symbol <> "^{-1}",
-    symbol
-  ]
+  With[{power = rotationPower[proper, order, axis]},
+    If[power === 1, symbol, symbol <> "^{" <> ToString[power] <> "}"]]
 ];
 
 pointOperationTeX[matrix_, coordinateSystem_String] := Module[

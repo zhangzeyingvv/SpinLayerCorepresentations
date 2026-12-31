@@ -139,7 +139,7 @@ CollinearLittleStructure[name_String, k_List, db_Association, opts : OptionsPatt
 
 CollinearLittleStructure[slg_Association, k_List, OptionsPattern[]] := Module[
   {keval, ops, lambda1, lambda2, lambda3, lambda4, unitary, antiunitary},
-  If[! And @@ KeyExistsQ[slg, #] & /@ {"H", "Q"},
+  If[! AllTrue[{"H", "Q"}, KeyExistsQ[slg, #] &],
     Message[CollinearLittleStructure::badslg]; Return[$Failed]
   ];
   If[! MemberQ[{2, 3}, Length[k]],
@@ -425,6 +425,7 @@ inverseRaw[g_] := {
 actualProduct[factors_List] := Fold[multiplyRaw, First[factors], Rest[factors]];
 
 characterLookup[characters_Association, op_] := Module[{keys, index},
+  If[KeyExistsQ[characters, op], Return[characters[op]]];
   keys = Keys[characters];
   index = operationIndex[op, keys];
   If[MissingQ[index], index, Values[characters][[index]]]

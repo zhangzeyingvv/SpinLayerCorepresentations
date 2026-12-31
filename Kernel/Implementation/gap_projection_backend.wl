@@ -20,6 +20,9 @@ RunGAPProjectiveRepresentations::usage =
 CompareGAPProjectionEntries::usage =
   "CompareGAPProjectionEntries[generated,reference] compares consistency flags, characters, and matrices while ignoring the bookkeeping value in entry position 1.";
 
+GAPCacheReport::usage =
+  "GAPCacheReport[entries,lookup,verify,tolerance] compares generated descriptors with cached references, or skips all lookups when verify is False.";
+
 ResolveGAPExecutable::usage =
   "ResolveGAPExecutable[requested] returns the resolved absolute GAP executable path, or $Failed when GAP cannot be found.";
 
@@ -368,10 +371,10 @@ RunGAPProjectiveRepresentations[descriptors_List,
 
 numericResidual[value_] := Module[{numeric},
   numeric = Quiet @ Check[N[value], $Failed];
-  If[numeric === $Failed, Return[Infinity]];
-  Max[Append[Abs @ Cases[numeric, _?NumericQ, Infinity], 0]]
+  If[NumericQ[numeric], Abs[numeric], Infinity]
 ];
 
+treeResidual[a_, b_] /; SameQ[a, b] := 0;
 treeResidual[a_List, b_List] := If[
   Length[a] =!= Length[b],
   Infinity,
@@ -416,6 +419,27 @@ CompareGAPProjectionEntries[
     "MatrixResidual" -> matrixResidual,
     "Tolerance" -> tolerance
   |>
+];
+
+GAPCacheReport[entries_Association, lookup_, verify_, tolerance_] := Module[
+  {comparisons},
+  If[verify === False,
+    Return[<|"GAPCacheComparison" -> <||>,
+      "GAPCacheAgreementQ" -> Missing["NotChecked"]|>]
+  ];
+  comparisons = Association @ KeyValueMap[
+    Function[{descriptor, generated},
+      With[{reference = lookup[descriptor]},
+        descriptor -> If[MissingQ[reference],
+          <|"EquivalentQ" -> Missing["NoCachedReference"],
+            "DirectMatrixAgreementQ" -> Missing["NoCachedReference"]|>,
+          CompareGAPProjectionEntries[generated, reference, "Tolerance" -> tolerance]
+        ]
+      ]
+    ], entries
+  ];
+  <|"GAPCacheComparison" -> comparisons,
+    "GAPCacheAgreementQ" -> AllTrue[Values[comparisons], TrueQ[#["EquivalentQ"]] &]|>
 ];
 
 End[];

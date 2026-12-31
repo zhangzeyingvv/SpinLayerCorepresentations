@@ -11,8 +11,14 @@ SpinLayerDatabaseSummary::usage =
 SpinLayerGroupType::usage =
   "SpinLayerGroupType[name] returns Collinear, Coplanar, or Noncoplanar.";
 
+SpinLayerGroupIDs::usage =
+  "SpinLayerGroupIDs[name] returns the current SLG, Layer2DID, 0.4.0 LegacyID, SSG and MagneticType. This lookup does not transform coordinates.";
+
+SpinLayerMigrateGroup::usage =
+  "SpinLayerMigrateGroup[oldID] maps a 0.3.x group to the 0.4.0 legacy catalogue and returns P, Q and Tau. SpinLayerMigrateGroup[oldID,k] also converts k to the 0.4.0 basis.";
+
 SpinLayerGroupNames::usage =
-  "SpinLayerGroupNames[type] lists the stored SLG names of the requested type in natural numerical order. type may also be Noncollinear or All.";
+  "SpinLayerGroupNames[type] lists current Layer2D SLGs by type, Noncollinear or All. Use SpinLayerGroupNames[type, \"0.4.0\"] for legacy IDs.";
 
 SpinLayerGroupNamesGrid::usage =
   "SpinLayerGroupNamesGrid[type] displays a paged Grid of naturally ordered SLG names and their magnetic types.";
@@ -70,16 +76,16 @@ SpinLayerPackageInformation::usage =
 
 Begin["`Private`"];
 
-$packageVersion = "0.3.0";
+$packageVersion = "0.5.0";
 $kernelDirectory = DirectoryName[$InputFileName];
 $pacletDirectory = DirectoryName[$kernelDirectory];
 $implementationDirectory = FileNameJoin[{$kernelDirectory, "Implementation"}];
-$resourceDirectory = FileNameJoin[{$pacletDirectory, "Resources"}];
-$dataDirectory = FileNameJoin[{$resourceDirectory, "Data"}];
+$dataDirectory = FileNameJoin[{$pacletDirectory, "Resources", "Data"}];
 
 Scan[
   Get,
   FileNameJoin[{$implementationDirectory, #}] & /@ {
+    "group_data.wl",
     "collinear_cinfty.wl",
     "collinear_cinfty_optimized.wl",
     "collinear_cinfty_corep_matrices.wl",
@@ -87,14 +93,15 @@ Scan[
     "lattice_constant_form.wl",
     "gap_projection_backend.wl",
     "noncollinear_corep.wl",
-    "operation_notation_grid.wl"
+    "operation_notation_grid.wl",
+    "layer2d.wl"
   }
 ];
 
 $groupTypeIndex = Missing["NotLoaded"];
+$migration = Missing["NotLoaded"];
 $groupNamesCache = <||>;
-$highSymmetryDatabase = Missing["NotLoaded"];
-$symmetryOperationDatabases = <||>;
+$spinCache = <||>;
 $symmetryOperationCache = <||>;
 $latticeConstantCache = <||>;
 $collinearDatabase = <||>;
@@ -108,38 +115,30 @@ $resultCache = <||>;
 dataPath[parts__String] :=
   FileNameJoin[Join[{$dataDirectory}, {parts}]];
 
-resourcePath[parts__String] :=
-  FileNameJoin[Join[{$resourceDirectory}, {parts}]];
-
 loadAssociation[path_String] := Module[{value = Import[path]},
   If[AssociationQ[value], value, Association[value]]
 ];
 
-loadGroupTypeIndex[] := Module[{path},
+loadGroupTypeIndex[] := Module[{path, map},
   If[AssociationQ[$groupTypeIndex], Return[True]];
-  path = resourcePath["Data", "group_type_index.mx"];
-  If[! FileExistsQ[path], Return[False]];
+  path = dataPath["group_type_index.mx"];
+  map = dataPath["slg_migration_0_3.mx"];
+  If[! FileExistsQ[path] || ! FileExistsQ[map], Return[False]];
+  $migration = Import[map];
+  If[! AssociationQ[$migration] || ! AssociationQ[$migration["Changes"]] ||
+      ! AssociationQ[$migration["Reused"]], Return[False]];
   $groupTypeIndex = loadAssociation[path];
   AssociationQ[$groupTypeIndex]
-];
-
-loadHighSymmetryDatabase[] := Module[{path},
-  If[AssociationQ[$highSymmetryDatabase], Return[True]];
-  path = dataPath["ssgdb", "refinehsp.mx"];
-  If[! FileExistsQ[path], Return[False]];
-  $highSymmetryDatabase = loadAssociation[path];
-  AssociationQ[$highSymmetryDatabase]
 ];
 
 loadCollinearData[] := Module[{paths},
   If[TrueQ[$collinearLoaded], Return[True]];
   paths = <|
-    "Database" -> dataPath["ssgdb", "colinearslg.mx"],
     "ProjectionMap" -> dataPath["proj", "msetmap-cinfty-slim.mx"],
     "StructureCache" -> dataPath["cache", "collinear_k_structures.mx"]
   |>;
   If[! AllTrue[Values[paths], FileExistsQ], Return[False]];
-  $collinearDatabase = loadAssociation[paths["Database"]];
+  $collinearDatabase = loadSymmetryOperationDatabase["Collinear"];
   $collinearProjectionMap = loadAssociation[paths["ProjectionMap"]];
   $collinearStructureCache = loadAssociation[paths["StructureCache"]];
   $collinearLoaded = And[
@@ -177,7 +176,7 @@ LoadSpinLayerData[type_: All] := Module[{targets, status},
     ],
     {target, targets}
   ];
-  If[! And @@ Values[status],
+  If[! AllTrue[Values[status], TrueQ],
     Message[LoadSpinLayerData::failed, type]; Return[$Failed]
   ];
   status
@@ -185,29 +184,75 @@ LoadSpinLayerData[type_: All] := Module[{targets, status},
 
 SpinLayerGroupType::unknown =
   "Spin layer group `1` is not present in the packaged databases.";
+SpinLayerGroupType::retired =
+  "ID `1` was retired in 0.4. Its new ID is `2`. Use SpinLayerMigrateGroup[oldID, k] to convert reciprocal coordinates too.";
+SpinLayerGroupType::reused =
+  "Using 0.4 ID `1` (formerly `2`). The 0.3 ID `1` maps to `3` instead. For legacy input use SpinLayerMigrateGroup[oldID, k].";
+SpinLayerMigrateGroup::k =
+  "Expected two fractional reciprocal coordinates for a layer group, not `1`.";
 
-SpinLayerGroupType[name_String] := Module[{type},
+(* A legacy label may itself be a new label for a different record.
+   Always look up the original key once, never apply successive replacements. *)
+SpinLayerMigrateGroup[name_String] := Module[{record},
+  If[! loadGroupTypeIndex[], Return[$Failed]];
+  record = $migration["Changes"][name];
+  If[MissingQ[record],
+    If[! KeyExistsQ[$groupTypeIndex, name], Return[Missing["UnknownSLG", name]]];
+    record = <|"SLG" -> name, "Representative" -> name, "Status" -> "Unchanged",
+      "P" -> IdentityMatrix[3], "Q" -> IdentityMatrix[3], "Tau" -> {0, 0, 0}|>
+  ];
+  Join[<|"OldSLG" -> name|>, record]
+];
+
+SpinLayerMigrateGroup[name_String, k_] := Module[{record, q2},
+  If[! MatchQ[k, {Except[_List], Except[_List]}],
+    Message[SpinLayerMigrateGroup::k, k]; Return[$Failed]
+  ];
+  record = SpinLayerMigrateGroup[name];
+  If[! AssociationQ[record], Return[record]];
+  q2 = record["Q"][[;; 2, ;; 2]];
+  (* The projection cache uses 1/2, not -1/2. Leave symbolic parameters
+     and the coordinates of unmoved records untouched. *)
+  Join[record, <|"k" -> If[q2 === IdentityMatrix[2], k,
+    Map[If[NumericQ[#], Mod[#, 1], #] &, Transpose[Inverse[q2]].k]]|>]
+];
+
+SpinLayerGroupType[name_String] := Module[{type, id = nativeID[name]},
+  If[id > 0, Return[Last[nativeRow[id]]]];
   If[! loadGroupTypeIndex[], Return[$Failed]];
   type = Lookup[$groupTypeIndex, name, Missing["UnknownSLG", name]];
-  If[MissingQ[type], Message[SpinLayerGroupType::unknown, name]];
+  Which[
+    KeyExistsQ[$migration["Reused"], name],
+      Message[SpinLayerGroupType::reused, name, $migration["Reused"][name],
+        $migration["Changes"][name]["SLG"]],
+    MissingQ[type] && KeyExistsQ[$migration["Changes"], name],
+      Message[SpinLayerGroupType::retired, name, $migration["Changes"][name]["SLG"]],
+    MissingQ[type], Message[SpinLayerGroupType::unknown, name]
+  ];
   type
 ];
 
-SpinLayerGroupNames[type_String: "All"] := Module[{types, names},
-  If[! loadGroupTypeIndex[], Return[$Failed]];
-  If[KeyExistsQ[$groupNamesCache, type], Return[$groupNamesCache[type]]];
+groupIndex["Layer2D"] := nativeTypes[];
+groupIndex["0.4.0"] := If[loadGroupTypeIndex[], $groupTypeIndex, $Failed];
+groupIndex[_] := $Failed;
+
+SpinLayerGroupNames[type_String: "All", scheme_String: "Layer2D"] := Module[
+  {types, names, index, key = {scheme, type}},
+  If[KeyExistsQ[$groupNamesCache, key], Return[$groupNamesCache[key]]];
+  index = groupIndex[scheme];
+  If[!AssociationQ[index], Return[$Failed]];
   types = Switch[type,
     "All", {"Collinear", "Coplanar", "Noncoplanar"},
     "Noncollinear", {"Coplanar", "Noncoplanar"},
     "Collinear" | "Coplanar" | "Noncoplanar", {type},
     _, Return[{}]
   ];
-  (* group_type_index.mx is generated in natural numerical order. *)
-  names = Keys @ Select[$groupTypeIndex, MemberQ[types, #] &];
-  $groupNamesCache[type] = names
+  names = Keys @ If[type === "All", index, Select[index, MemberQ[types, #] &]];
+  $groupNamesCache[key] = names
 ];
 
 Options[SpinLayerGroupNamesGrid] = {
+  "Numbering" -> "Layer2D",
   "Page" -> 1,
   "PageSize" -> 50
 };
@@ -220,7 +265,7 @@ SpinLayerGroupNamesGrid::pagesize =
 SpinLayerGroupNamesGrid[type_String: "All", OptionsPattern[]] := Module[
   {names, total, page, pageSize, pageCount, first, last, selected,
    titleRow, pageRow, headerRow, body},
-  names = SpinLayerGroupNames[type];
+  names = SpinLayerGroupNames[type, OptionValue["Numbering"]];
   If[names === $Failed, Return[$Failed]];
   total = Length[names];
   page = OptionValue["Page"];
@@ -254,7 +299,7 @@ SpinLayerGroupNamesGrid[type_String: "All", OptionsPattern[]] := Module[
     Style["Index", Bold], Style["SLG", Bold], Style["Type", Bold]
   };
   body = MapIndexed[
-    {first + First[#2] - 1, #1, Lookup[$groupTypeIndex, #1]} &,
+    {first + First[#2] - 1, #1, groupIndex[OptionValue["Numbering"]][#1]} &,
     selected
   ];
   Grid[
@@ -275,10 +320,9 @@ SpinLayerGroupNamesGrid[type_String: "All", OptionsPattern[]] := Module[
   ]
 ];
 
-SpinLayerHighSymmetryK[name_String] := Module[{entry},
-  If[! loadHighSymmetryDatabase[], Return[$Failed]];
-  entry = Lookup[$highSymmetryDatabase, name, Missing["UnknownSLG", name]];
-  If[MissingQ[entry], entry, DeleteDuplicates @ Flatten[Values[entry], 1]]
+SpinLayerHighSymmetryK[name_String] := Module[{type = SpinLayerGroupType[name]},
+  If[nativeID[name] > 0, Return[nativeHSP[nativeID[name]]]];
+  If[StringQ[type], SpinLayerGroupData`highSymmetryK[$dataDirectory, name], type]
 ];
 
 Options[SpinLayerFindHighSymmetryK] =
@@ -290,11 +334,14 @@ SpinLayerFindHighSymmetryK::data =
 SpinLayerFindHighSymmetryK[slg_Association, opts : OptionsPattern[]] :=
   SpinHighSymmetryK`FindSpinSpaceGroupHighSymmetryK[slg, opts];
 
+operationDatabase[name_, type_] := With[{id = nativeID[name]},
+  If[id > 0, <|name -> nativeHQ[id]|>, loadSymmetryOperationDatabase[type]]];
+
 SpinLayerFindHighSymmetryK[name_String, OptionsPattern[]] := Module[
   {type, database, entry, dimension, magneticType},
   type = SpinLayerGroupType[name];
   If[MissingQ[type] || type === $Failed, Return[$Failed]];
-  database = loadSymmetryOperationDatabase[type];
+  database = operationDatabase[name, type];
   If[database === $Failed || ! KeyExistsQ[database, name],
     Message[SpinLayerFindHighSymmetryK::data, name]; Return[$Failed]
   ];
@@ -316,32 +363,13 @@ SpinLayerFindHighSymmetryK[name_String, OptionsPattern[]] := Module[
   ]
 ];
 
-symmetryDatabaseFile["Collinear"] := "colinearslg.mx";
-symmetryDatabaseFile["Coplanar"] := "coplanarslgm.mx";
-symmetryDatabaseFile["Noncoplanar"] := "nocoplanarslg.mx";
+loadSymmetryOperationDatabase[type_String] :=
+  SpinLayerGroupData`catalogue[$dataDirectory, type];
 
-loadSymmetryOperationDatabase[type_String] := Module[{path, database},
-  If[KeyExistsQ[$symmetryOperationDatabases, type],
-    Return[$symmetryOperationDatabases[type]]
-  ];
-  path = dataPath["ssgdb", symmetryDatabaseFile[type]];
-  If[! FileExistsQ[path], Return[$Failed]];
-  database = loadAssociation[path];
-  If[! AssociationQ[database], Return[$Failed]];
-  $symmetryOperationDatabases[type] = database;
-  database
-];
-
+(* Spatial matrices and translations in the packaged H,Q are exact
+   integers/rationals. The spin-only factor never acts on R or t. *)
 rawSpinLayerOperation[q_, h_] := {
-  q[[1]],
-  FullSimplify[q[[2]].h[[1]]],
-  Mod[FullSimplify[q[[2]].h[[2]] + q[[3]]], 1, 0]
-};
-
-rawSpinLayerMultiply[g_, h_] := {
-  FullSimplify[g[[1]].h[[1]]],
-  FullSimplify[g[[2]].h[[2]]],
-  Mod[FullSimplify[g[[2]].h[[3]] + g[[3]]], 1, 0]
+  q[[1]], q[[2]].h[[1]], Mod[q[[2]].h[[2]] + q[[3]], 1, 0]
 };
 
 spinOnlyCosetRepresentatives[type_String] := Module[
@@ -380,23 +408,14 @@ spinOnlyGroupData[type_String, representatives_List] := <|
   "ContinuousQ" -> (type === "Collinear")
 |>;
 
-expandSpinOnlyQ[type_String, q_List] := Module[{spinOnly},
-  spinOnly = spinOnlyCosetRepresentatives[type];
-  Flatten[
-    Table[
-      <|
-        "Element" -> rawSpinLayerMultiply[
-          spinOnly[[spinOnlyIndex, "Element"]], q[[qIndex]]
-        ],
-        "QIndex" -> qIndex,
-        "SpinOnlyIndex" -> spinOnlyIndex,
-        "SpinOnlyElementName" -> spinOnly[[spinOnlyIndex, "Name"]]
-      |>,
-      {qIndex, Length[q]},
-      {spinOnlyIndex, Length[spinOnly]}
-    ],
-    1
-  ]
+(* Preserve raw Q spins in the nontrivial list. The full list uses
+   canonicalized spins, including for E, as in the original convention. *)
+canonicalSpin[spin_] := If[KeyExistsQ[$spinCache, spin], $spinCache[spin],
+  $spinCache[spin] = FullSimplify[spin]];
+
+operationRecords[items_List] := MapIndexed[
+  symmetryOperationRecord[First[#1], First[#2], Sequence @@ Rest[#1]] &,
+  DeleteDuplicatesBy[items, First]
 ];
 
 antiSpinMatrixQ[spin_] := TrueQ[Chop[N[Det[spin]]] < 0];
@@ -426,72 +445,37 @@ SpinLayerSymmetryOperations::data =
   "The symmetry-operation database entry for spin layer group `1` could not be loaded.";
 
 SpinLayerSymmetryOperations[name_String] := Module[
-  {type, database, entry, expandedQ, indexed, unique, records,
-   nontrivialIndexed, nontrivialUnique, nontrivialRecords,
+  {type, database, entry, base, spins, records, nontrivialRecords,
    spinOnlyRepresentatives, spinOnlyGroup, continuous, data},
+  type = SpinLayerGroupType[name];
+  If[! StringQ[type], Return[$Failed]];
   If[KeyExistsQ[$symmetryOperationCache, name],
     Return[$symmetryOperationCache[name]]
   ];
-  type = SpinLayerGroupType[name];
-  If[MissingQ[type] || type === $Failed, Return[$Failed]];
-  database = loadSymmetryOperationDatabase[type];
+  database = operationDatabase[name, type];
   If[database === $Failed || ! KeyExistsQ[database, name],
     Message[SpinLayerSymmetryOperations::data, name]; Return[$Failed]
   ];
   entry = database[name];
   spinOnlyRepresentatives = spinOnlyCosetRepresentatives[type];
   spinOnlyGroup = spinOnlyGroupData[type, spinOnlyRepresentatives];
-  expandedQ = expandSpinOnlyQ[type, entry["Q"]];
-  indexed = Flatten[
-    Table[
-    <|
-      "Element" -> rawSpinLayerOperation[
-        expandedQ[[expandedIndex, "Element"]], entry["H"][[hIndex]]
-      ],
-      "HIndex" -> hIndex,
-      "QIndex" -> expandedQ[[expandedIndex, "QIndex"]],
-      "SpinOnlyIndex" -> expandedQ[[expandedIndex, "SpinOnlyIndex"]],
-      "SpinOnlyElementName" ->
-        expandedQ[[expandedIndex, "SpinOnlyElementName"]]
-    |>,
-    {hIndex, Length[entry["H"]]},
-    {expandedIndex, Length[expandedQ]}
-    ],
-    1
+  base = Flatten[Table[
+    {rawSpinLayerOperation[entry["Q"][[j]], entry["H"][[i]]], i, j, 1, "E"},
+    {i, Length[entry["H"]]}, {j, Length[entry["Q"]]}
+  ], 1];
+  nontrivialRecords = operationRecords[base];
+  spins = Table[
+    canonicalSpin[s["Element"][[1]].q[[1]]],
+    {q, entry["Q"]}, {s, spinOnlyRepresentatives}
   ];
-  unique = DeleteDuplicatesBy[indexed, #Element &];
-  records = MapIndexed[
-    symmetryOperationRecord[
-      #1["Element"], First[#2], #1["HIndex"], #1["QIndex"],
-      #1["SpinOnlyIndex"], #1["SpinOnlyElementName"]
-    ] &,
-    unique
-  ];
-  nontrivialIndexed = Flatten[
-    Table[
-      <|
-        "Element" -> rawSpinLayerOperation[
-          entry["Q"][[qIndex]], entry["H"][[hIndex]]
-        ],
-        "HIndex" -> hIndex,
-        "QIndex" -> qIndex,
-        "SpinOnlyIndex" -> 1,
-        "SpinOnlyElementName" -> "E"
-      |>,
-      {hIndex, Length[entry["H"]]},
-      {qIndex, Length[entry["Q"]]}
-    ],
-    1
-  ];
-  nontrivialUnique = DeleteDuplicatesBy[
-    nontrivialIndexed, #Element &
-  ];
-  nontrivialRecords = MapIndexed[
-    symmetryOperationRecord[
-      #1["Element"], First[#2], #1["HIndex"], #1["QIndex"],
-      #1["SpinOnlyIndex"], #1["SpinOnlyElementName"]
-    ] &,
-    nontrivialUnique
+  records = If[Length[spinOnlyRepresentatives] === 1 &&
+      spins[[All, 1]] === entry["Q"][[All, 1]],
+    nontrivialRecords,
+    operationRecords @ Flatten[Table[
+      {ReplacePart[item[[1]], 1 -> spins[[item[[3]], j]]],
+       item[[2]], item[[3]], j, spinOnlyRepresentatives[[j, "Name"]]},
+      {item, base}, {j, Length[spinOnlyRepresentatives]}
+    ], 1]
   ];
   continuous = If[type === "Collinear",
     <|
@@ -635,6 +619,7 @@ SpinLayerLatticeConstantForm[name_String, OptionsPattern[]] := Module[
   ];
   cacheKey = ToString[InputForm[{name, parameters}]];
   If[KeyExistsQ[$latticeConstantCache, cacheKey],
+    SpinLayerGroupType[name]; (* Report reused labels even on cache hits. *)
     Return[$latticeConstantCache[cacheKey]]
   ];
   operationData = SpinLayerSymmetryOperations[name];
@@ -675,13 +660,17 @@ SpinLayerLatticeConstantGrid[input_, OptionsPattern[]] := Module[{data},
 
 SpinLayerDatabaseSummary[] := Module[{counts, index},
   If[! loadGroupTypeIndex[], Return[$Failed]];
-  index = $groupTypeIndex;
+  index = nativeTypes[];
   counts = Counts[Values[index]];
   <|
     "CollinearSLGCount" -> Lookup[counts, "Collinear", 0],
     "CoplanarSLGCount" -> Lookup[counts, "Coplanar", 0],
     "NoncoplanarSLGCount" -> Lookup[counts, "Noncoplanar", 0],
     "TotalSLGCount" -> Length[index],
+    "Numbering" -> "Layer2D",
+    "LegacySLGCount" -> Length[$groupTypeIndex],
+    "NewSLGCount" -> Length[index] - Length[oldToNative[]],
+    "Layer2DDataBytes" -> Total[FileByteCount /@ FileNames["*.wxf", dataPath["Layer2D"]]],
     "CollinearProjectionCacheBytes" ->
       FileByteCount[dataPath["proj", "msetmap-cinfty-slim.mx"]],
     "NoncollinearProjectionCacheBytes" ->
@@ -693,7 +682,7 @@ SpinLayerDatabaseSummary[] := Module[{counts, index},
     "DataLoaded" -> <|
       "Collinear" -> $collinearLoaded,
       "Noncollinear" -> $noncollinearLoaded,
-      "HighSymmetryK" -> AssociationQ[$highSymmetryDatabase]
+      "HighSymmetryK" -> SpinLayerGroupData`loadedQ[$dataDirectory, "HighSymmetryK"]
     |>,
     "PreparedCacheEntries" -> Length[$preparedCache],
     "ResultCacheEntries" -> Length[$resultCache],
@@ -725,21 +714,14 @@ SpinLayerCacheInformation[] := <|
   |>,
   "CollinearTableData" ->
     CollinearCInfinityCorepMatrices`CollinearCorepresentationTableCacheInformation[],
-  "Noncollinear" -> If[
-    TrueQ[$noncollinearLoaded],
-    NoncollinearCorep`NoncollinearCorepCacheInformation[],
-    <|"EntryCount" -> 0, "Keys" -> {},
-      "TableDataEntryCount" -> 0|>
-  ]
+  "Noncollinear" -> NoncollinearCorep`NoncollinearCorepCacheInformation[]
 |>;
 
 validKindQ[kind_] := MemberQ[{"Single", "Double"}, kind];
 
-preparedKey[name_String, k_List] :=
-  {name, ToString[Unevaluated[k], InputForm]};
+preparedKey[name_String, k_List] := {name, k};
 
-resultKey[name_String, k_List, kind_String] :=
-  {kind, name, ToString[Unevaluated[k], InputForm]};
+resultKey[name_String, k_List, kind_String] := {kind, name, k};
 
 getCollinearPrepared[name_String, k_List] := Module[{key, prepared},
   If[loadCollinearData[] =!= True, Return[$Failed]];
@@ -768,26 +750,26 @@ computeCachedSpinLayerCorepresentations[
     Message[ComputeSpinLayerCorepresentations::kind, kind]; Return[$Failed]
   ];
   type = SpinLayerGroupType[name];
-  If[MissingQ[type] || type === $Failed, Return[$Failed]];
-  key = resultKey[name, k, kind];
+  If[! StringQ[type], Return[$Failed]];
+  key = resultKey[If[nativeID[name] > 0, First[nativeRow[nativeID[name]]], name], k, kind];
   If[KeyExistsQ[$resultCache, key], Return[$resultCache[key]]];
+  If[nativeID[name] > 0,
+    result = nativeCalculate[nativeID[name], k, kind];
+    If[AssociationQ[result], $resultCache[key] = result];
+    Return[result]
+  ];
   result = Switch[type,
     "Collinear",
       prepared = getCollinearPrepared[name, k];
       If[prepared === $Failed, Return[$Failed]];
-      Join[
-        CollinearCInfinityOptimized`CollinearCInfinityCorepPrepared[
-          prepared, kind
-        ],
-        <|"MagneticType" -> "Collinear", "GAPExecutedQ" -> False|>
-      ],
+      CollinearCInfinityOptimized`CollinearCInfinityCorepPrepared[prepared, kind],
     "Coplanar" | "Noncoplanar",
       If[loadNoncollinearData[] =!= True, Return[$Failed]];
       NoncollinearCorep`ComputeNoncollinearCorepresentations[name, k, kind]
   ];
   If[! AssociationQ[result], Return[$Failed]];
-  $resultCache[key] = result;
-  result
+  $resultCache[key] = If[type === "Collinear",
+    Join[result, <|"MagneticType" -> type, "GAPExecutedQ" -> False|>], result]
 ];
 
 Options[ComputeSpinLayerCorepresentationsWithGAP] = {
@@ -800,36 +782,30 @@ Options[ComputeSpinLayerCorepresentationsWithGAP] = {
   "Tolerance" -> 10^-8
 };
 
-collinearPreparedStructure[name_String, k_List] := Module[
-  {key, preparedStructure},
+collinearPreparedStructure[name_String, k_List] := Module[{key},
   If[loadCollinearData[] =!= True, Return[$Failed]];
   key = CollinearCInfinityOptimized`CollinearStructureCacheKey[
     name, k
   ];
-  preparedStructure = Lookup[
-    $collinearStructureCache, key,
-    Missing["NotCached"]
-  ];
-  If[MissingQ[preparedStructure],
-    preparedStructure =
-      CollinearCInfinityOptimized`PrepareCollinearKStructure[
-        name, k, $collinearDatabase
-      ]
-  ];
-  preparedStructure
+  Lookup[$collinearStructureCache, key,
+    CollinearCInfinityOptimized`PrepareCollinearKStructure[name, k, $collinearDatabase]]
 ];
 
 ComputeSpinLayerCorepresentationsWithGAP[
     name_String, k_List, kind_String: "Single",
-    OptionsPattern[]] := Module[
+    opts : OptionsPattern[]] := Module[
   {type, preparedStructure, descriptors, gapRun, gapMap, prepared,
-   result, comparisons, tolerance, agreementQ, verifyQ},
+   result, report},
   If[! validKindQ[kind],
     Message[ComputeSpinLayerCorepresentations::kind, kind];
     Return[$Failed]
   ];
   type = SpinLayerGroupType[name];
   If[MissingQ[type] || type === $Failed, Return[$Failed]];
+  If[nativeID[name] > 0,
+    Return[nativeCalculate[nativeID[name], k, kind,
+      DeleteDuplicatesBy[Join[Flatten[{opts}], Options[ComputeSpinLayerCorepresentationsWithGAP]], First]]]
+  ];
   If[MemberQ[{"Coplanar", "Noncoplanar"}, type],
     If[loadNoncollinearData[] =!= True, Return[$Failed]];
     Return[
@@ -862,29 +838,11 @@ ComputeSpinLayerCorepresentationsWithGAP[
   ];
   If[gapRun === $Failed, Return[$Failed]];
   gapMap = gapRun["Entries"];
-  tolerance = OptionValue["Tolerance"];
-  comparisons = Association @ Map[
-    Function[descriptor,
-      descriptor -> If[
-        KeyExistsQ[$collinearProjectionMap, descriptor],
-        SpinLayerGAPBackend`CompareGAPProjectionEntries[
-          gapMap[descriptor], $collinearProjectionMap[descriptor],
-          "Tolerance" -> tolerance
-        ],
-        <|
-          "EquivalentQ" -> Missing["NoCachedReference"],
-          "DirectMatrixAgreementQ" -> Missing["NoCachedReference"]
-        |>
-      ]
-    ],
-    descriptors
+  report = SpinLayerGAPBackend`GAPCacheReport[
+    gapMap, $collinearProjectionMap, OptionValue["VerifyAgainstCache"],
+    OptionValue["Tolerance"]
   ];
-  agreementQ = AllTrue[
-    Values[comparisons],
-    TrueQ[Lookup[#, "EquivalentQ", False]] &
-  ];
-  verifyQ = TrueQ[OptionValue["VerifyAgainstCache"]];
-  If[verifyQ && ! agreementQ,
+  If[report["GAPCacheAgreementQ"] === False,
     Message[ComputeSpinLayerCorepresentationsWithGAP::compare];
     Return[$Failed]
   ];
@@ -904,10 +862,8 @@ ComputeSpinLayerCorepresentationsWithGAP[
     "GAPImplementation" -> OptionValue["GAPImplementation"],
     "GAPExecutedQ" -> True,
     "GAPDescriptorCount" -> Length[descriptors],
-    "GAPRunReports" -> {gapRun["Report"]},
-    "GAPCacheComparison" -> comparisons,
-    "GAPCacheAgreementQ" -> agreementQ
-  |>]
+    "GAPRunReports" -> {gapRun["Report"]}
+  |>, report]
 ];
 
 Options[ComputeSpinLayerCorepresentations] = Join[
@@ -998,7 +954,7 @@ SpinLayerCorepresentationGrid[result_Association,
     OptionsPattern[]] := Switch[Lookup[result, "MagneticType", Missing[]],
   "Collinear",
     CollinearCInfinityCorepMatrices`CollinearCorepresentationGrid[
-      result["PreparedData"], result["ValueKind"],
+      result["PreparedData"], result["ValueKind"], result["CorepFamilies"],
       "WeightParameters" -> OptionValue["WeightParameters"],
       "Theta" -> OptionValue["Theta"],
       "OperationIndices" -> OptionValue["OperationIndices"],
@@ -1074,15 +1030,15 @@ SpinLayerBuildCorepresentation::type =
   "SpinLayerBuildCorepresentation is used only for continuous collinear groups; `1` is `2`.";
 
 SpinLayerBuildCorepresentation[name_String, k_List, kind_String,
-    familyNo_Integer, m_Integer] := Module[{type, prepared},
+    familyNo_Integer, m_Integer] := Module[{type, result},
   type = SpinLayerGroupType[name];
   If[type =!= "Collinear",
     Message[SpinLayerBuildCorepresentation::type, name, type]; Return[$Failed]
   ];
-  prepared = getCollinearPrepared[name, k];
-  If[prepared === $Failed, Return[$Failed]];
+  result = computeCachedSpinLayerCorepresentations[name, k, kind];
+  If[result === $Failed, Return[$Failed]];
   CollinearCInfinityCorepMatrices`BuildCollinearCorepresentation[
-    prepared, kind, familyNo, m
+    result["PreparedData"], kind, familyNo, m, result["CorepFamilies"]
   ]
 ];
 
@@ -1106,6 +1062,7 @@ SpinLayerVerifyCorepresentationAlgebra[object_Association,
     ],
   MemberQ[{"Coplanar", "Noncoplanar"},
       Lookup[object, "MagneticType", Missing[]]],
+    If[loadNoncollinearData[] =!= True, Return[$Failed]];
     NoncollinearCorep`VerifyNoncollinearCorepresentationAlgebra[
       object, "Tolerance" -> OptionValue["Tolerance"]
     ],
@@ -1141,6 +1098,7 @@ SpinLayerVerifyCorepresentationAlgebra[name_String, k_List, kind_String,
 ];
 
 SpinLayerClearCache[] := Module[{},
+  $spinCache = <||>;
   $preparedCache = <||>;
   $resultCache = <||>;
   $symmetryOperationCache = <||>;
@@ -1148,9 +1106,7 @@ SpinLayerClearCache[] := Module[{},
   SpinLayerLatticeMetric`ClearLatticeConstantFormCache[];
   SpinHighSymmetryK`ClearHighSymmetryKCache[];
   CollinearCInfinityCorepMatrices`ClearCollinearCorepresentationTableCache[];
-  If[TrueQ[$noncollinearLoaded],
-    NoncollinearCorep`ClearNoncollinearCorepCache[]
-  ];
+  NoncollinearCorep`ClearNoncollinearCorepCache[];
   Null
 ];
 

@@ -12,6 +12,10 @@
   the packaged GAP backend.
 *)
 
+If[! ValueQ[SpinLayerGroupData`$catalogues],
+  Get[FileNameJoin[{DirectoryName[$InputFileName], "group_data.wl"}]]
+];
+
 If[! MemberQ[$Packages, "SpinLayerGAPBackend`"],
   Get[FileNameJoin[{
     DirectoryName[$InputFileName], "gap_projection_backend.wl"
@@ -62,9 +66,9 @@ $backendLoaded = False;
 $singleLegacyLoaded = False;
 $doubleLegacyLoaded = False;
 $dataDirectory = Missing["NotLoaded"];
-$coplanarDatabase = Missing["NotLoaded"];
-$noncoplanarDatabase = Missing["NotLoaded"];
-$highSymmetryDatabase = Missing["NotLoaded"];
+$defaultDataDirectory = ExpandFileName @ FileNameJoin[{
+  DirectoryName[$InputFileName], "..", "..", "Resources", "Data"
+}];
 $projectionIndex = Missing["NotLoaded"];
 $projectionBucketCache = <||>;
 $projectionBucketLRU = {};
@@ -73,9 +77,7 @@ $legacyDefinitionBundle = Missing["NotLoaded"];
 $resultCache = <||>;
 $tableDataCache = <||>;
 $maxTableDataCacheEntries = 16;
-$forcedGAPEntries = <||>;
-$forcedGAPReports = {};
-$forcedGAPConfiguration = <||>;
+$projectionLookup = cachedProjectionEntry;
 
 LoadNoncollinearCorepBackend::dir =
   "Required file `1` does not exist under `2`.";
@@ -87,11 +89,6 @@ LoadNoncollinearCorepBackend::bucket =
   "Projection-cache bucket `1` could not be loaded from `2`.";
 
 requiredPath[parts__String] := FileNameJoin[{$dataDirectory, parts}];
-
-loadAssociation[path_String] := Module[{value},
-  value = Import[path];
-  If[AssociationQ[value], value, Association[value]]
-];
 
 spinIndex[name_String] := ToExpression[StringSplit[name, "."][[2]]];
 
@@ -105,51 +102,37 @@ backendLoadResult[] := <|
 
 LoadNoncollinearCorepBackend[
     dataDir_: Automatic, detailedSummary_: True] := Module[
-  {directory, required},
-  directory = ExpandFileName @ Replace[
-    dataDir,
-    Automatic :> FileNameJoin[{
-      DirectoryName[$InputFileName], "..", "..", "Resources", "Data"
-    }]
-  ];
+  {directory, required, missing, index},
+  directory = ExpandFileName @ Replace[dataDir, Automatic -> $defaultDataDirectory];
   If[TrueQ[$backendLoaded] && directory === $dataDirectory,
     Return[If[TrueQ[detailedSummary],
       NoncollinearDatabaseSummary[], backendLoadResult[]
     ]]
   ];
-  $dataDirectory = directory;
-  required = {
-    requiredPath["ssgdb", "coplanarslgm.mx"],
-    requiredPath["ssgdb", "nocoplanarslg.mx"],
-    requiredPath["ssgdb", "refinehsp.mx"],
-    requiredPath["proj", "msetmap-index.mx"],
-    requiredPath["legacy_noncollinear_definitions.mx"]
-  };
-  Do[
-    If[! FileExistsQ[path],
-      Message[LoadNoncollinearCorepBackend::dir, path, directory];
-      Return[$Failed]
-    ],
-    {path, required}
+  required = Join[
+    SpinLayerGroupData`cataloguePath[directory, #] & /@
+      {"Coplanar", "Noncoplanar", "HighSymmetryK"},
+    {FileNameJoin[{directory, "proj", "msetmap-index.mx"}],
+     FileNameJoin[{directory, "legacy_noncollinear_definitions.mx"}]}
   ];
-  $coplanarDatabase = Missing["NotLoaded"];
-  $noncoplanarDatabase = Missing["NotLoaded"];
-  $projectionIndex = Import[required[[4]]];
-  If[
-    ! AssociationQ[$projectionIndex] ||
-      Lookup[$projectionIndex, "FormatVersion", Missing[]] =!= 1 ||
-      ! AssociationQ[Lookup[$projectionIndex, "Orders", Missing[]]],
+  missing = SelectFirst[required, ! FileExistsQ[#] &];
+  If[! MissingQ[missing],
+    Message[LoadNoncollinearCorepBackend::dir, missing, directory];
+    Return[$Failed]
+  ];
+  index = Import[required[[4]]];
+  If[! AssociationQ[index] || index["FormatVersion"] =!= 1 ||
+      ! AssociationQ[index["Orders"]],
     Message[LoadNoncollinearCorepBackend::cache]; Return[$Failed]
   ];
-  $highSymmetryDatabase = Missing["NotLoaded"];
-  $projectionBucketCache = <||>;
-  $projectionBucketLRU = {};
+  (* Do not invalidate a working backend on a failed directory change. *)
+  $dataDirectory = directory;
+  $projectionIndex = index;
+  ClearNoncollinearCorepCache[];
   $legacyDefinitionBundle = Missing["NotLoaded"];
   $backendLoaded = True;
   $singleLegacyLoaded = False;
   $doubleLegacyLoaded = False;
-  $resultCache = <||>;
-  $tableDataCache = <||>;
   If[TrueQ[detailedSummary],
     NoncollinearDatabaseSummary[], backendLoadResult[]
   ]
@@ -157,15 +140,7 @@ LoadNoncollinearCorepBackend[
 
 ensureBackend[] := If[
   TrueQ[$backendLoaded], True,
-  LoadNoncollinearCorepBackend[] =!= $Failed
-];
-
-loadBackendHighSymmetryDatabase[] := Module[{path},
-  If[AssociationQ[$highSymmetryDatabase], Return[True]];
-  path = requiredPath["ssgdb", "refinehsp.mx"];
-  If[! FileExistsQ[path], Return[False]];
-  $highSymmetryDatabase = loadAssociation[path];
-  AssociationQ[$highSymmetryDatabase]
+  LoadNoncollinearCorepBackend[Automatic, False] =!= $Failed
 ];
 
 projectionOrderCounts[] := Lookup[$projectionIndex, "Orders", <||>];
@@ -240,50 +215,25 @@ cachedProjectionEntry[descriptor_] := Module[{order, bucket},
   ]
 ];
 
-loadNoncollinearDatabase[type_String] := Module[{symbol, path},
-  symbol = Switch[type,
-    "Coplanar", $coplanarDatabase,
-    "Noncoplanar", $noncoplanarDatabase,
-    _, Return[False]
-  ];
-  If[AssociationQ[symbol], Return[True]];
-  path = requiredPath[
-    "ssgdb",
-    If[type === "Coplanar", "coplanarslgm.mx", "nocoplanarslg.mx"]
-  ];
-  If[! FileExistsQ[path], Return[False]];
-  If[type === "Coplanar",
-    $coplanarDatabase = loadAssociation[path],
-    $noncoplanarDatabase = loadAssociation[path]
-  ];
-  AssociationQ[
-    If[type === "Coplanar", $coplanarDatabase, $noncoplanarDatabase]
-  ]
-];
+groupDatabase[type_String] :=
+  SpinLayerGroupData`catalogue[$dataDirectory, type];
 
 noncollinearTypeFromName[name_String] := If[
   StringContainsQ[name, ".P."], "Coplanar", "Noncoplanar"
 ];
 
-NoncollinearDatabaseSummary[] := If[
-  ! TrueQ[$backendLoaded],
-  Missing["BackendNotLoaded"],
-  If[
-    ! loadNoncollinearDatabase["Coplanar"] ||
-      ! loadNoncollinearDatabase["Noncoplanar"],
-    Return[$Failed]
-  ];
-  If[! loadBackendHighSymmetryDatabase[], Return[$Failed]];
+NoncollinearDatabaseSummary[] := Module[{coplanar, noncoplanar, hsp},
+  If[! TrueQ[$backendLoaded], Return[Missing["BackendNotLoaded"]]];
+  coplanar = groupDatabase["Coplanar"];
+  noncoplanar = groupDatabase["Noncoplanar"];
+  hsp = groupDatabase["HighSymmetryK"];
+  If[! AllTrue[{coplanar, noncoplanar, hsp}, AssociationQ], Return[$Failed]];
   <|
-    "CoplanarSLGCount" -> Length[$coplanarDatabase],
-    "CoplanarIkAtMost8Count" -> Count[
-      Keys[$coplanarDatabase], name_ /; spinIndex[name] <= 8
-    ],
-    "NoncoplanarSLGCount" -> Length[$noncoplanarDatabase],
-    "NoncoplanarIkAtMost8Count" -> Count[
-      Keys[$noncoplanarDatabase], name_ /; spinIndex[name] <= 8
-    ],
-    "HighSymmetrySLGCount" -> Length[$highSymmetryDatabase],
+    "CoplanarSLGCount" -> Length[coplanar],
+    "CoplanarIkAtMost8Count" -> Count[Keys[coplanar], name_ /; spinIndex[name] <= 8],
+    "NoncoplanarSLGCount" -> Length[noncoplanar],
+    "NoncoplanarIkAtMost8Count" -> Count[Keys[noncoplanar], name_ /; spinIndex[name] <= 8],
+    "HighSymmetrySLGCount" -> Length[hsp],
     "ProjectionCacheEntryCount" ->
       Lookup[$projectionIndex, "EntryCount", 0],
     "MaximumCachedExtensionOrder" ->
@@ -298,41 +248,22 @@ NoncollinearDatabaseSummary[] := If[
   |>
 ];
 
-NoncollinearSLGType[name_String] := Module[{},
+NoncollinearSLGType[name_String] := Module[{type, group},
   If[! ensureBackend[], Return[$Failed]];
-  With[{type = noncollinearTypeFromName[name]},
-    If[! loadNoncollinearDatabase[type], Return[$Failed]];
-    If[
-      KeyExistsQ[
-        If[type === "Coplanar",
-          $coplanarDatabase, $noncoplanarDatabase
-        ],
-        name
-      ],
-      type,
-      Missing["UnknownSLG", name]
-    ]
-  ]
+  type = noncollinearTypeFromName[name];
+  group = lookupNoncollinearGroup[name, type];
+  If[AssociationQ[group], type, group]
 ];
 
-NoncollinearHighSymmetryK[name_String] := Module[{entry},
-  If[! ensureBackend[], Return[$Failed]];
-  If[! loadBackendHighSymmetryDatabase[], Return[$Failed]];
-  entry = Lookup[$highSymmetryDatabase, name, Missing["UnknownSLG", name]];
-  If[MissingQ[entry], entry, DeleteDuplicates @ Flatten[Values[entry], 1]]
+NoncollinearHighSymmetryK[name_String] := If[ensureBackend[],
+  SpinLayerGroupData`highSymmetryK[$dataDirectory, name], $Failed
 ];
 
-NoncollinearSLGNames[type_String] := Module[{},
+NoncollinearSLGNames[type_String] := Module[{db},
   If[! ensureBackend[], Return[$Failed]];
-  Switch[type,
-    "Coplanar",
-      If[! loadNoncollinearDatabase[type], Return[$Failed]];
-      Keys[$coplanarDatabase],
-    "Noncoplanar",
-      If[! loadNoncollinearDatabase[type], Return[$Failed]];
-      Keys[$noncoplanarDatabase],
-    _, {}
-  ]
+  If[! MemberQ[{"Coplanar", "Noncoplanar"}, type], Return[{}]];
+  db = groupDatabase[type];
+  If[AssociationQ[db], Keys[db], $Failed]
 ];
 
 legacyContext["Single"] := "NoncollinearLegacySingle`";
@@ -379,19 +310,12 @@ clearLegacyContext[context_String] := Module[{names},
   Null
 ];
 
-lookupNoncollinearGroup[name_String] := Lookup[
-  If[
-    loadNoncollinearDatabase[noncollinearTypeFromName[name]],
-    If[
-      noncollinearTypeFromName[name] === "Coplanar",
-      $coplanarDatabase,
-      $noncoplanarDatabase
-    ],
-    <||>
-  ],
-  name,
-  Missing["UnknownSLG", name]
+lookupNoncollinearGroup[name_String, type_String] := Module[{db = groupDatabase[type]},
+  If[db === $Failed, $Failed, Lookup[db, name, Missing["UnknownSLG", name]]]
 ];
+
+lookupNoncollinearGroup[name_String] :=
+  lookupNoncollinearGroup[name, noncollinearTypeFromName[name]];
 
 installLegacyGroupLookup[context_String] := Module[{definition, symbol},
   symbol = Symbol[context <> "allslg"];
@@ -416,6 +340,16 @@ evaluateLegacyCell[box_, context_String, replaceImportQ_: False] := Module[
   parsed = Block[
     {$Context = context, $ContextPath = {context, "System`"}},
     ToExpression[box, StandardForm, HoldComplete]
+  ];
+  (* The original Single notebook resamples the entire corep after it has
+     restored exp(-2 Pi I k.t). Drop just this last assignment, before
+     cocht is formed. Keep the little-group sampling and Wigner logic. *)
+  If[context === legacyContext["Single"],
+    parsed = parsed /. HoldPattern[Set[NoncollinearLegacySingle`corep,
+      ReplaceAll[NoncollinearLegacySingle`corep, {
+        NoncollinearLegacySingle`q1 -> NoncollinearLegacySingle`q1num,
+        NoncollinearLegacySingle`q2 -> NoncollinearLegacySingle`q2num
+      }]]] :> Null
   ];
   If[TrueQ[replaceImportQ],
     sharedSymbol = Symbol[context <> "$SharedProjectionMap"];
@@ -454,11 +388,7 @@ finiteFindIntertwiner[delta_, barDelta_] := Module[
     Missing["NoNonzeroEntry"]
   ];
   If[MissingQ[t], Return[$Failed]];
-  normSquared = FullSimplify[
-    d/len Total[
-      Conjugate[deltaList[[All, 1, 1]]] barList[[All, t, t]]
-    ]
-  ];
+  (* SelectFirst leaves normSquared at the successful pivot. *)
   n1t = FullSimplify[Sqrt[normSquared]];
   n = FullSimplify @ Table[
     d/(len Conjugate[n1t]) Total[
@@ -526,8 +456,21 @@ legacyK[k_List, kind_String] := Module[{context = legacyContext[kind]},
   ]
 ];
 
-cacheKey[name_String, k_List, kind_String] :=
-  {kind, name, ToString[Unevaluated[k], InputForm]};
+kParameters[k_List] := DeleteDuplicates @ Cases[k,
+  s_Symbol /; MemberQ[{"q1", "q2"}, SymbolName[s]], Infinity
+];
+
+(* Preserve the caller's actual symbols, including their contexts. Never
+   replace rational constants: a literal 1/17 or 1/19 can be physical. *)
+legacyCorep[function_, name_String, k_List, kind_String] := Module[
+  {parameters = kParameters[k], value},
+  value = function[name, legacyK[k, kind]];
+  If[parameters === {}, value,
+    value /. Thread[legacyK[parameters, kind] -> parameters]
+  ]
+];
+
+cacheKey[name_String, k_List, kind_String] := {kind, name, k};
 
 ComputeNoncollinearCorepresentations::kind =
   "Value kind must be Single or Double, not `1`.";
@@ -542,38 +485,12 @@ ComputeNoncollinearCorepresentationsWithGAP::compare =
 
 ComputeNoncollinearCorepresentations[name_String, k_List,
     kind_String: "Single"] := Module[
-  {key, context, function, value, category},
-  If[! MemberQ[{"Single", "Double"}, kind],
-    Message[ComputeNoncollinearCorepresentations::kind, kind];
-    Return[$Failed]
-  ];
-  If[! ensureBackend[], Return[$Failed]];
-  category = NoncollinearSLGType[name];
-  If[MissingQ[category],
-    Message[ComputeNoncollinearCorepresentations::slg, name];
-    Return[$Failed]
-  ];
+  {key, value},
   key = cacheKey[name, k, kind];
   If[KeyExistsQ[$resultCache, key], Return[$resultCache[key]]];
-  If[initializeLegacy[kind] =!= True, Return[$Failed]];
-  context = legacyContext[kind];
-  function = Symbol[context <> "lsgcorep"];
-  value = CheckAbort[
-    Quiet @ Check[
-      function[name, legacyK[k, kind]],
-      $Failed
-    ],
-    $Failed
-  ];
-  If[! AssociationQ[value],
-    Message[ComputeNoncollinearCorepresentations::failed, name, k, kind];
-    Return[$Failed]
-  ];
+  value = computeFiniteCorep[name, k, kind, False];
+  If[value === $Failed, Return[$Failed]];
   value = Join[value, <|
-    "SLG" -> name,
-    "k" -> k,
-    "ValueKind" -> kind,
-    "MagneticType" -> category,
     "ProjectionSource" -> requiredPath["proj", "msetmap-index.mx"],
     "ProjectionStorage" -> "OrderPartitionedCache",
     "GAPExecutedQ" -> False
@@ -582,22 +499,41 @@ ComputeNoncollinearCorepresentations[name_String, k_List,
   value
 ];
 
+(* Both projection sources run exactly the same little-group calculation.
+   Block limits the forced lookup and its temporary entries to one call. *)
+computeFiniteCorep[name_, k_, kind_, forced_] := Module[
+  {category, function, value},
+  If[! MemberQ[{"Single", "Double"}, kind],
+    Message[ComputeNoncollinearCorepresentations::kind, kind]; Return[$Failed]
+  ];
+  category = NoncollinearSLGType[name];
+  If[category === $Failed, Return[$Failed]];
+  If[MissingQ[category],
+    Message[ComputeNoncollinearCorepresentations::slg, name]; Return[$Failed]
+  ];
+  If[initializeLegacy[kind] =!= True, Return[$Failed]];
+  function = Symbol[legacyContext[kind] <> "lsgcorep"];
+  value = CheckAbort[If[forced,
+    Check[legacyCorep[function, name, k, kind], $Failed],
+    Quiet @ Check[legacyCorep[function, name, k, kind], $Failed]
+  ], $Failed];
+  If[! AssociationQ[value],
+    If[forced,
+      Message[ComputeNoncollinearCorepresentationsWithGAP::failed, name, k, kind],
+      Message[ComputeNoncollinearCorepresentations::failed, name, k, kind]
+    ];
+    Return[$Failed]
+  ];
+  Join[value, <|"SLG" -> name, "k" -> k, "ValueKind" -> kind,
+    "MagneticType" -> category|>]
+];
+
 forcedGAPProjectionEntry[descriptor_] := Module[{run, entry},
   If[KeyExistsQ[$forcedGAPEntries, descriptor],
     Return[$forcedGAPEntries[descriptor]]
   ];
   run = SpinLayerGAPBackend`RunGAPProjectiveRepresentations[
-    {descriptor},
-    "GAPExecutable" ->
-      Lookup[$forcedGAPConfiguration, "GAPExecutable", Automatic],
-    "GAPImplementation" ->
-      Lookup[$forcedGAPConfiguration, "GAPImplementation", "Optimized"],
-    "TimeConstraint" ->
-      Lookup[$forcedGAPConfiguration, "TimeConstraint", Infinity],
-    "KeepTemporaryFiles" ->
-      Lookup[$forcedGAPConfiguration, "KeepTemporaryFiles", False],
-    "ProgressReporting" ->
-      Lookup[$forcedGAPConfiguration, "ProgressReporting", True]
+    {descriptor}, Sequence @@ $forcedGAPConfiguration
   ];
   If[run === $Failed, Return[Missing["GAPProjectionFailure"]]];
   AppendTo[$forcedGAPReports, run["Report"]];
@@ -614,27 +550,13 @@ clearLegacySymbol[context_String, name_String] := Block[
 installLegacyCachedProjectionLookup[context_String] := Module[{definition},
   clearLegacySymbol[context, "msetmap"];
   definition = context <> "msetmap[key_] := " <>
-    "NoncollinearCorep`Private`cachedProjectionEntry[key]";
+    "NoncollinearCorep`Private`$projectionLookup[key]";
   Block[
     {$Context = context,
      $ContextPath = {context, "NoncollinearCorep`Private`", "System`"}},
     ToExpression[definition]
   ]
 ];
-
-installLegacyForcedProjectionLookup[context_String] := Module[{definition},
-  clearLegacySymbol[context, "msetmap"];
-  definition = context <> "msetmap[key_] := " <>
-    "NoncollinearCorep`Private`forcedGAPProjectionEntry[key]";
-  Block[
-    {$Context = context,
-     $ContextPath = {context, "NoncollinearCorep`Private`", "System`"}},
-    ToExpression[definition]
-  ]
-];
-
-restoreLegacyCachedProjectionLookup[context_String] :=
-  installLegacyCachedProjectionLookup[context];
 
 Options[ComputeNoncollinearCorepresentationsWithGAP] = {
   "GAPExecutable" -> Automatic,
@@ -648,88 +570,33 @@ Options[ComputeNoncollinearCorepresentationsWithGAP] = {
 
 ComputeNoncollinearCorepresentationsWithGAP[
     name_String, k_List, kind_String: "Single",
-    OptionsPattern[]] := Module[
-  {context, function, value, category, comparisons, verifyQ,
-   tolerance, agreementQ},
-  If[! MemberQ[{"Single", "Double"}, kind],
-    Message[ComputeNoncollinearCorepresentations::kind, kind];
-    Return[$Failed]
-  ];
-  If[! ensureBackend[], Return[$Failed]];
-  category = NoncollinearSLGType[name];
-  If[MissingQ[category],
-    Message[ComputeNoncollinearCorepresentations::slg, name];
-    Return[$Failed]
-  ];
-  If[initializeLegacy[kind] =!= True, Return[$Failed]];
-  context = legacyContext[kind];
-  function = Symbol[context <> "lsgcorep"];
-  $forcedGAPEntries = <||>;
-  $forcedGAPReports = {};
-  $forcedGAPConfiguration = <|
+    OptionsPattern[]] := Block[
+  {$projectionLookup = forcedGAPProjectionEntry, $forcedGAPEntries = <||>,
+   $forcedGAPReports = {}, $forcedGAPConfiguration, value, report},
+  $forcedGAPConfiguration = {
     "GAPExecutable" -> OptionValue["GAPExecutable"],
     "GAPImplementation" -> OptionValue["GAPImplementation"],
     "TimeConstraint" -> OptionValue["TimeConstraint"],
     "KeepTemporaryFiles" -> OptionValue["KeepTemporaryFiles"],
     "ProgressReporting" -> OptionValue["ProgressReporting"]
-  |>;
-  installLegacyForcedProjectionLookup[context];
-  value = CheckAbort[
-    Check[
-      function[name, legacyK[k, kind]],
-      $Failed
-    ],
-    $Failed
+  };
+  value = computeFiniteCorep[name, k, kind, True];
+  If[value === $Failed, Return[$Failed]];
+  report = SpinLayerGAPBackend`GAPCacheReport[
+    $forcedGAPEntries, cachedProjectionEntry, OptionValue["VerifyAgainstCache"],
+    OptionValue["Tolerance"]
   ];
-  restoreLegacyCachedProjectionLookup[context];
-  If[! AssociationQ[value],
-    Message[
-      ComputeNoncollinearCorepresentationsWithGAP::failed,
-      name, k, kind
-    ];
-    Return[$Failed]
-  ];
-  tolerance = OptionValue["Tolerance"];
-  comparisons = Association @ KeyValueMap[
-    Function[{descriptor, generated},
-      With[{reference = cachedProjectionEntry[descriptor]},
-        descriptor -> If[
-          MissingQ[reference],
-          <|
-            "EquivalentQ" -> Missing["NoCachedReference"],
-            "DirectMatrixAgreementQ" -> Missing["NoCachedReference"]
-          |>,
-          SpinLayerGAPBackend`CompareGAPProjectionEntries[
-            generated, reference,
-            "Tolerance" -> tolerance
-          ]
-        ]
-      ]
-    ],
-    $forcedGAPEntries
-  ];
-  verifyQ = TrueQ[OptionValue["VerifyAgainstCache"]];
-  agreementQ = AllTrue[
-    Values[comparisons],
-    TrueQ[Lookup[#, "EquivalentQ", False]] &
-  ];
-  If[verifyQ && ! agreementQ,
+  If[report["GAPCacheAgreementQ"] === False,
     Message[ComputeNoncollinearCorepresentationsWithGAP::compare];
     Return[$Failed]
   ];
   Join[value, <|
-    "SLG" -> name,
-    "k" -> k,
-    "ValueKind" -> kind,
-    "MagneticType" -> category,
     "ProjectionSource" -> "GAP",
     "GAPImplementation" -> OptionValue["GAPImplementation"],
     "GAPExecutedQ" -> True,
     "GAPDescriptorCount" -> Length[$forcedGAPEntries],
-    "GAPRunReports" -> $forcedGAPReports,
-    "GAPCacheComparison" -> comparisons,
-    "GAPCacheAgreementQ" -> agreementQ
-  |>]
+    "GAPRunReports" -> $forcedGAPReports
+  |>, report]
 ];
 
 ClearNoncollinearCorepCache[] := (
@@ -812,8 +679,9 @@ Options[NoncollinearCorepresentationTableData] = {
 noncollinearTableDataCacheKey[result_Association, expandDoubleGroup_] := {
   result["ValueKind"],
   result["SLG"],
-  ToString[InputForm[result["k"]]],
-  TrueQ[expandDoubleGroup]
+  result["k"],
+  Hash[KeyTake[result, {"op", "aop", "type", "corep"}]],
+  result["ValueKind"] === "Double" && TrueQ[expandDoubleGroup]
 };
 
 storeNoncollinearTableData[cacheKey_, data_] := Module[{},
@@ -863,7 +731,7 @@ NoncollinearCorepresentationTableData[result_Association,
   rows = MapIndexed[
     Function[{repIndex, position},
       unitaryMatrices = coreps[repIndex][[1]];
-      antiMatrices = coreps[repIndex][[2]];
+      antiMatrices = If[antiRules === {}, <||>, coreps[repIndex][[2]]];
       entries = Map[
         Function[column,
           <|
@@ -1010,38 +878,53 @@ Options[VerifyNoncollinearCorepresentationAlgebra] = {
 
 VerifyNoncollinearCorepresentationAlgebra[result_Association,
     OptionsPattern[]] := Module[
-  {kind, context, function, raw, reports, tolerance, categories,
+  {kind, context, function, raw, reports, tolerance, categories, sample,
    allResiduals, unitaryCount, antiCount, representationCount},
   kind = result["ValueKind"];
   If[initializeLegacy[kind] =!= True, Return[$Failed]];
   context = legacyContext[kind];
   function = Symbol[context <> "check"];
-  raw = Quiet @ function[result, legacyK[result["k"], kind]];
+  (* The legacy check samples k. Evaluate parameterized matrices at the
+     same point, without changing the symbolic result returned to users. *)
+  sample = Map[
+    Function[s, s -> If[SymbolName[s] === "q1", 1/17, 1/19]],
+    kParameters[result["k"]]
+  ];
+  raw = Quiet @ function[result /. sample, result["k"] /. sample];
   tolerance = OptionValue["Tolerance"];
   categories = {"OO", "OA", "AO", "AA"};
+  unitaryCount = Length[result["op"]];
+  antiCount = Length[result["aop"]];
+  representationCount = Length[result["corep"]];
+  If[! MatchQ[raw, {(_Rule)..}] ||
+      (First /@ raw) =!= Keys[result["corep"]] ||
+      ! AllTrue[Last /@ raw, MatchQ[#, {_List, _List, _List, _List}] &],
+    Return[$Failed]
+  ];
   reports = Association @ Map[
     Function[rule,
       First[rule] -> Association @ MapThread[
-        Function[{category, residuals},
+        Function[{category, residuals}, Module[{maximum},
+          maximum = Which[
+            residuals === {} && category =!= "OO" && antiCount == 0, 0,
+            residuals === {} || ! VectorQ[residuals, NumericQ], Infinity,
+            True, numericResidual[residuals]
+          ];
           category -> <|
             "Residuals" -> residuals,
-            "MaxResidual" -> numericResidual[residuals],
-            "PassQ" -> numericResidual[residuals] < tolerance
+            "MaxResidual" -> maximum,
+            "PassQ" -> TrueQ[maximum < tolerance]
           |>
-        ],
+        ]],
         {categories, Last[rule]}
       ]
     ],
     raw
   ];
-  allResiduals = Cases[
-    reports, Rule["MaxResidual", value_] :> value, Infinity
-  ];
-  unitaryCount = Length[result["op"]];
-  antiCount = Length[result["aop"]];
-  representationCount = Length[result["corep"]];
+  allResiduals = Flatten[Lookup[Values[#], "MaxResidual"] & /@ Values[reports]];
   <|
-    "PassQ" -> AllTrue[allResiduals, # < tolerance &],
+    "PassQ" -> Length[allResiduals] == 4 representationCount &&
+      AllTrue[allResiduals, TrueQ[# < tolerance] &],
     "MaxResidual" -> Max[Append[allResiduals, 0]],
     "RepresentationCount" -> representationCount,
     "OperationCount" -> unitaryCount + antiCount,
@@ -1053,7 +936,7 @@ VerifyNoncollinearCorepresentationAlgebra[result_Association,
       "AA" -> representationCount antiCount^2
     |>,
     "Representations" -> reports,
-    "IntertwinerMethod" -> "Appendix A, Eqs. (A.3)-(A.5)",
+    "IntertwinerMethod" -> Lookup[result, "IntertwinerMethod", "Appendix A, Eqs. (A.3)-(A.5)"],
     "GAPExecutedQ" -> False
   |>
 ];

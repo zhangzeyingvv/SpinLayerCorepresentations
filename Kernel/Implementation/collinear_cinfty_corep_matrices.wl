@@ -100,11 +100,9 @@ rawFiniteMultiply[f_, g_] := {
   FullSimplify[f[[2]].g[[3]] + f[[3]]]
 };
 
-rawFiniteInverse[f_] := {
-  FullSimplify[Inverse[f[[1]]]],
-  FullSimplify[Inverse[f[[2]]]],
-  FullSimplify[-Inverse[f[[2]]].f[[3]]]
-};
+rawFiniteInverse[f_] := With[{r = FullSimplify[Inverse[f[[2]]]]},
+  {FullSimplify[Inverse[f[[1]]]], r, FullSimplify[-r.f[[3]]]}
+];
 
 reduceFinite[finite_] := {
   finite[[1]], finite[[2]], Mod[FullSimplify[finite[[3]]], 1, 0]
@@ -146,11 +144,6 @@ finiteIndex[op_, elements_List] :=
 
 inFiniteSetQ[op_, elements_List] := ! MissingQ[finiteIndex[op, elements]];
 
-evaluationK[k_List] := k /. s_Symbol :> Switch[
-  SymbolName[Unevaluated[s]],
-  "q1", 1/17, "q2", 1/19, "q3", 1/23, _, s
-];
-
 lookupFiniteValue[association_Association, op_, k_List] := Module[
   {keys, reduced, lattice, phase, index},
   reduced = reduceFinite[op];
@@ -161,12 +154,16 @@ lookupFiniteValue[association_Association, op_, k_List] := Module[
     Return[FullSimplify[phase association[reduced]]]
   ];
   keys = Keys[association];
-  index = finiteIndex[reduced, keys];
+  index = CollinearCInfinity`Private`operationIndex[reduced, keys];
   If[MissingQ[index], Return[Missing["FiniteOperation", op]]];
   FullSimplify[phase Values[association][[index]]]
 ];
 
 finiteIdentity[structure_Association] := Module[{all, candidate},
+  (* Canonical representatives contain the exact identity. Keep the
+     tolerance-based fallback for externally supplied operation sets. *)
+  candidate = {IdentityMatrix[3], IdentityMatrix[3], {0, 0, 0}};
+  If[MemberQ[structure["Lambda1"], candidate], Return[candidate]];
   all = structure["UnitaryFinitePart"];
   candidate = SelectFirst[
     structure["Lambda1"],
@@ -231,8 +228,7 @@ inducedUnitaryMatrix[prepared_Association, family_Association,
 
 unitaryIrrepMatrix[prepared_Association, family_Association,
     kind_String, m_, element_Association] := Module[
-  {structure, finiteMatrices, value},
-  structure = prepared["Structure"];
+  {finiteMatrices},
   If[CInfinityElementAntiunitaryQ[element],
     Return[Missing["AntiunitaryElement"]]
   ];
@@ -241,10 +237,9 @@ unitaryIrrepMatrix[prepared_Association, family_Association,
       baseSubgroupMatrix[prepared, family, kind, m, element],
     "DirectFinitePart",
       finiteMatrices = family["FiniteRepresentation"]["Matrices"];
-      value = lookupFiniteValue[
+      lookupFiniteValue[
         finiteMatrices, element["Finite"], prepared["k"]
-      ];
-      value,
+      ],
     "InducedCInfinityMatrix",
       inducedUnitaryMatrix[prepared, family, kind, m, element],
     _,
@@ -255,10 +250,7 @@ unitaryIrrepMatrix[prepared_Association, family_Association,
 numericMatrixResidual[matrix_] := Module[{numeric},
   (* Generic rational q values are used only for a stable numerical residual.
      The matrix stored in the model is never changed by this substitution. *)
-  numeric = Quiet @ N[matrix /. s_Symbol :> Switch[
-    SymbolName[Unevaluated[s]],
-    "q1", 1/17, "q2", 1/19, "q3", 1/23, _, s
-  ]];
+  numeric = Quiet @ N[CollinearCInfinity`Private`automaticGenericPoint[matrix]];
   If[! MatrixQ[numeric, NumericQ], Infinity,
     Max[Append[Abs @ Flatten[numeric], 0]]
   ]
@@ -277,11 +269,17 @@ CInfinityFindIntertwiner::nonunitary =
   "The A.3-A.5 intertwiner has residual `1` and unitarity residual `2`.";
 
 CInfinityFindIntertwiner[delta_List, barDelta_List] := Module[
+  {pair = checkedIntertwiner[delta, barDelta]},
+  If[pair === $Failed, $Failed, First[pair]]
+];
+
+(* Keep the residual for the model; do not repeat the full intertwining test. *)
+checkedIntertwiner[delta_List, barDelta_List] := Module[
   {d, len, t, normSquared, n1t, n, residual, unitaryResidual},
   If[Length[delta] =!= Length[barDelta] || delta === {}, Return[$Failed]];
   len = Length[delta];
   d = Length[First[delta]];
-  If[d == 1, Return[{{1}}]];
+  If[d == 1, Return[{{{1}}, intertwinerResidual[{{1}}, delta, barDelta]}]];
   (* Eq. (A.4): find a nonzero |N_(1,t)|^2. *)
   t = SelectFirst[
     Range[d],
@@ -291,19 +289,14 @@ CInfinityFindIntertwiner[delta_List, barDelta_List] := Module[
           Conjugate[delta[[All, 1, 1]]] barDelta[[All, index, index]]
         ]
       ];
-      TrueQ[Abs[Quiet @ N[normSquared /. s_Symbol :> Switch[
-        SymbolName[Unevaluated[s]],
-        "q1", 1/17, "q2", 1/19, "q3", 1/23, _, s
-      ]]] > $matrixTolerance]
+      TrueQ[Abs[Quiet @ N[
+        CollinearCInfinity`Private`automaticGenericPoint[normSquared]
+      ]] > $matrixTolerance]
     ],
     Missing["NoNonzeroEntry"]
   ];
   If[MissingQ[t], Message[CInfinityFindIntertwiner::none]; Return[$Failed]];
-  normSquared = FullSimplify[
-    d/len Total[
-      Conjugate[delta[[All, 1, 1]]] barDelta[[All, t, t]]
-    ]
-  ];
+  (* SelectFirst leaves normSquared at the successful pivot. *)
   n1t = FullSimplify[Sqrt[normSquared]];
   (* Eq. (A.5), with k=1 and i=t in the notation of the derivation. *)
   n = FullSimplify @ Table[
@@ -322,7 +315,7 @@ CInfinityFindIntertwiner[delta_List, barDelta_List] := Module[
     ];
     Return[$Failed]
   ];
-  n
+  {n, residual}
 ];
 
 validWeightQ[family_, kind_, m_] := Which[
@@ -345,16 +338,16 @@ BuildCollinearCorepresentation[prepared_Association, kind_String,
     familyNo_Integer, m_Integer] := Module[{families},
   families = CollinearCorepRecordsPrepared[prepared, kind];
   If[families === $Failed, Return[$Failed]];
-  buildCollinearCorepresentation[
+  BuildCollinearCorepresentation[
     prepared, kind, familyNo, m, families
   ]
 ];
 
-buildCollinearCorepresentation[prepared_Association, kind_String,
+BuildCollinearCorepresentation[prepared_Association, kind_String,
     familyNo_Integer, m_Integer, families_List] := Module[
   {family, structure, tau, antiFinite, a, unitaryElements,
    delta, barDelta, aInverse, conjugated, n, a2, da2, squareSign,
-   intertwinerCheck, squareCheck},
+   checked, intertwinerCheck, squareCheck},
   If[familyNo < 1 || familyNo > Length[families],
     Message[BuildCollinearCorepresentation::family, familyNo, Length[families]];
     Return[$Failed]
@@ -384,35 +377,33 @@ buildCollinearCorepresentation[prepared_Association, kind_String,
     |>]
   ];
   a = CInfinityGroupElement[First[antiFinite], 0];
-  aInverse = CInfinityElementInverse[a, kind];
-  unitaryElements = CInfinityGroupElement[#, 0] & /@
-    structure["UnitaryFinitePart"];
-  delta = unitaryIrrepMatrix[prepared, family, kind, m, #] & /@
-    unitaryElements;
-  barDelta = Table[
-    conjugated = CInfinityElementMultiply[
-      CInfinityElementMultiply[aInverse, h, kind], a, kind
+  (* Case c uses the two inequivalent blocks directly, without N. *)
+  If[MemberQ[{1, -1}, tau],
+    aInverse = CInfinityElementInverse[a, kind];
+    unitaryElements = CInfinityGroupElement[#, 0] & /@
+      structure["UnitaryFinitePart"];
+    delta = unitaryIrrepMatrix[prepared, family, kind, m, #] & /@
+      unitaryElements;
+    barDelta = Table[
+      conjugated = CInfinityElementMultiply[
+        CInfinityElementMultiply[aInverse, h, kind], a, kind
+      ];
+      Conjugate @ unitaryIrrepMatrix[
+        prepared, family, kind, m, conjugated
+      ],
+      {h, unitaryElements}
     ];
-    Conjugate @ unitaryIrrepMatrix[
-      prepared, family, kind, m, conjugated
-    ],
-    {h, unitaryElements}
-  ];
-  n = If[MemberQ[{1, -1}, tau],
-    CInfinityFindIntertwiner[delta, barDelta],
-    Missing["InequivalentRepresentations"]
-  ];
-  If[MemberQ[{1, -1}, tau] && n === $Failed,
-    Message[BuildCollinearCorepresentation::intertwiner]; Return[$Failed]
-  ];
-  a2 = CInfinityElementMultiply[a, a, kind];
-  da2 = unitaryIrrepMatrix[prepared, family, kind, m, a2];
-  intertwinerCheck = If[MatrixQ[n],
-    intertwinerResidual[n, delta, barDelta], 0
-  ];
-  squareSign = If[tau === -1, -1, 1];
-  squareCheck = If[MatrixQ[n],
-    numericMatrixResidual[n.Conjugate[n] - squareSign da2], 0
+    checked = checkedIntertwiner[delta, barDelta];
+    If[checked === $Failed,
+      Message[BuildCollinearCorepresentation::intertwiner]; Return[$Failed]
+    ];
+    {n, intertwinerCheck} = checked;
+    a2 = CInfinityElementMultiply[a, a, kind];
+    da2 = unitaryIrrepMatrix[prepared, family, kind, m, a2];
+    squareSign = If[tau === -1, -1, 1];
+    squareCheck = numericMatrixResidual[n.Conjugate[n] - squareSign da2],
+    n = Missing["InequivalentRepresentations"];
+    intertwinerCheck = squareCheck = 0
   ];
   <|
     "Prepared" -> prepared,
@@ -610,11 +601,10 @@ Options[CollinearCorepresentationTableData] = {
 };
 
 collinearTableDataCacheKey[
-    prepared_Association, kind_String, weightParameters_, theta_,
+    prepared_Association, kind_String, families_List, weightParameters_, theta_,
     operationIndices_, expandDoubleGroup_] := {
   prepared["SLG"],
-  ToString[InputForm[prepared["k"]]],
-  kind,
+  prepared["k"], kind, Hash[{prepared["Structure"], families}],
   HoldComplete[
     weightParameters, theta, operationIndices, expandDoubleGroup
   ]
@@ -660,7 +650,7 @@ CollinearCorepresentationTableData[
    buildM, assumptions, makeRow, operationColumns, baseElements,
    baseOperationColumns, expandDoubleQ, barredElement, data},
   cacheKey = collinearTableDataCacheKey[
-    prepared, kind,
+    prepared, kind, families,
     OptionValue["WeightParameters"],
     OptionValue["Theta"],
     OptionValue["OperationIndices"],
@@ -729,7 +719,7 @@ CollinearCorepresentationTableData[
   makeRow[familyNo_, buildWeight_, shownWeight_] := Module[
     {family, entries, baseEntries},
     family = families[[familyNo]];
-    model = buildCollinearCorepresentation[
+    model = BuildCollinearCorepresentation[
       prepared, kind, familyNo, buildWeight, families
     ];
     If[! AssociationQ[model], Return[Nothing]];
@@ -740,18 +730,18 @@ CollinearCorepresentationTableData[
       family, kind, shownWeight, theta
     ];
     baseEntries = MapThread[
-      Function[{element, index},
+      Function[{element, column},
         <|
-          "OperationIndex" -> index,
-          "BaseIndex" -> index,
+          "OperationIndex" -> column["Index"],
+          "BaseIndex" -> column["BaseIndex"],
           "BarredQ" -> False,
           "Matrix" -> FullSimplify[
             CollinearCorepMatrix[displayModel, element], assumptions
           ],
-          "AntiunitaryQ" -> CInfinityElementAntiunitaryQ[element]
+          "AntiunitaryQ" -> column["AntiunitaryQ"]
         |>
       ],
-      {baseElements, indices}
+      {baseElements, baseOperationColumns}
     ];
     entries = If[expandDoubleQ,
       Join[
@@ -876,12 +866,19 @@ Options[CollinearCorepresentationGrid] = Join[
 ];
 
 CollinearCorepresentationGrid[prepared_Association, kind_String,
-    OptionsPattern[]] := Module[
+    opts : OptionsPattern[]] := Module[
+  {families = CollinearCorepRecordsPrepared[prepared, kind]},
+  If[families === $Failed, Return[$Failed]];
+  CollinearCorepresentationGrid[prepared, kind, families, opts]
+];
+
+CollinearCorepresentationGrid[prepared_Association, kind_String,
+    families_List, OptionsPattern[]] := Module[
   {data, detailedQ, showBranchQ, showWeightQ, metadataHeaders,
    metadataValues, metadataCount, spans, operationColumns, headerRows,
    headerCount, body, rowBackgrounds, headerBackgrounds, shortCase},
   data = CollinearCorepresentationTableData[
-    prepared, kind,
+    prepared, kind, families,
     "WeightParameters" -> OptionValue["WeightParameters"],
     "Theta" -> OptionValue["Theta"],
     "OperationIndices" -> OptionValue["OperationIndices"],
@@ -996,55 +993,50 @@ Options[VerifyCollinearCorepresentationAlgebra] = {
 
 VerifyCollinearCorepresentationAlgebra[model_Association,
     OptionsPattern[]] := Module[
-  {angles, tolerance, maxFailures, finite, elements, pairCount = 0,
-   maxResidual = 0., failureCount = 0, failures = {}, g, h, rawProduct,
-   reducedProduct, lattice, blochPhase, mg, mh, rhs, lhs, residual,
-   category, residualLists, categoryReports, passQ},
+  {angles, tolerance, maxFailures, finite, elements, k, anti, matrices,
+   matrixAt, products = <||>, failureCount = 0, failures = {}, g, h,
+   rawProduct, reducedProduct, lattice, blochPhase, rhs, lhs, residual,
+   category, categories, residualLists, categoryReports, maxResidual, passQ},
   angles = OptionValue["Angles"];
   tolerance = OptionValue["Tolerance"];
   maxFailures = OptionValue["MaxFailures"];
-  finite = allFiniteRepresentatives[model];
-  If[model["Indicator"] === "x",
-    finite = model["Prepared"]["Structure"]["UnitaryFinitePart"]
+  k = model["Prepared"]["k"];
+  finite = If[model["Indicator"] === "x",
+    model["Prepared"]["Structure"]["UnitaryFinitePart"],
+    allFiniteRepresentatives[model]
   ];
   elements = Flatten[
     Table[CInfinityGroupElement[f, theta], {f, finite}, {theta, angles}],
     1
   ];
-  residualLists = <|"OO" -> {}, "OA" -> {}, "AO" -> {}, "AA" -> {}|>;
-  Do[
-    pairCount++;
-    category = Which[
-      ! CInfinityElementAntiunitaryQ[g] &&
-        ! CInfinityElementAntiunitaryQ[h], "OO",
-      ! CInfinityElementAntiunitaryQ[g] &&
-        CInfinityElementAntiunitaryQ[h], "OA",
-      CInfinityElementAntiunitaryQ[g] &&
-        ! CInfinityElementAntiunitaryQ[h], "AO",
-      True, "AA"
-    ];
+  (* Cache only within this model. Keep the complete angle, including
+     the 2 Pi lift in Double, as part of the reduced product key. *)
+  matrixAt[e_] := If[KeyExistsQ[products, e], products[e],
+    products[e] = CollinearCorepMatrix[model, e]];
+  anti = CInfinityElementAntiunitaryQ /@ elements;
+  matrices = matrixAt /@ elements;
+  categories = {"OO", "OA", "AO", "AA"};
+  residualLists = Association[Reap[Do[
+    g = elements[[i]];
+    h = elements[[j]];
+    category = categories[[1 + 2 Boole[anti[[i]]] + Boole[anti[[j]]]]];
     rawProduct = CInfinityElementMultiply[g, h, model["ValueKind"]];
     reducedProduct = CInfinityGroupElement[
       reduceFinite[rawProduct["Finite"]], rawProduct["Theta"]
     ];
-    lattice = rawProduct["Finite"][[3, ;; Length[model["Prepared"]["k"]]]] -
-      reducedProduct["Finite"][[3, ;; Length[model["Prepared"]["k"]]]];
-    blochPhase = Exp[
-      -2 Pi I model["Prepared"]["k"].lattice
-    ];
-    mg = CollinearCorepMatrix[model, g];
-    mh = CollinearCorepMatrix[model, h];
+    lattice = rawProduct["Finite"][[3, ;; Length[k]]] -
+      reducedProduct["Finite"][[3, ;; Length[k]]];
+    blochPhase = Exp[-2 Pi I k.lattice];
     (* Same four-branch convention as check[] in
        lsgcorepv2double-mat.nb: conjugate the right matrix exactly when
        the left operation is antiunitary.  Raw translations are retained
        in rawProduct and then converted to the explicit Bloch-phase
        correction used by the legacy check function.  The sign follows the
        present paper convention D({R|t}) proportional to Exp[-I k.t]. *)
-    lhs = mg.If[CInfinityElementAntiunitaryQ[g], Conjugate[mh], mh];
-    rhs = blochPhase CollinearCorepMatrix[model, reducedProduct];
+    lhs = matrices[[i]].If[anti[[i]], Conjugate[matrices[[j]]], matrices[[j]]];
+    rhs = blochPhase matrixAt[reducedProduct];
     residual = numericMatrixResidual[lhs - rhs];
-    residualLists[category] = Append[residualLists[category], residual];
-    maxResidual = Max[maxResidual, residual];
+    Sow[residual, category];
     If[! TrueQ[residual < tolerance],
       failureCount++;
       If[Length[failures] < maxFailures,
@@ -1060,27 +1052,26 @@ VerifyCollinearCorepresentationAlgebra[model_Association,
         |>]
       ]
     ],
-    {g, elements}, {h, elements}
-  ];
+    {i, Length[elements]}, {j, Length[elements]}
+  ], Alternatives @@ categories, Rule][[2]]];
   categoryReports = Association @ Table[
-    category -> <|
-      "PairCount" -> Length[residualLists[category]],
-      "MaxResidual" -> If[
-        residualLists[category] === {}, 0., Max[residualLists[category]]
-      ],
-      "Residuals" -> Sort @ DeleteDuplicates[
-        Chop[residualLists[category], tolerance]
-      ],
-      "PassQ" -> AllTrue[residualLists[category], # < tolerance &]
-    |>,
-    {category, {"OO", "OA", "AO", "AA"}}
+    With[{values = Lookup[residualLists, category, {}]},
+      category -> <|
+        "PairCount" -> Length[values],
+        "MaxResidual" -> If[values === {}, 0., Max[values]],
+        "Residuals" -> Sort @ DeleteDuplicates[Chop[values, tolerance]],
+        "PassQ" -> AllTrue[values, # < tolerance &]
+      |>
+    ],
+    {category, categories}
   ];
+  maxResidual = Max[0., Lookup[Values[categoryReports], "MaxResidual"]];
   passQ = failureCount == 0 && maxResidual < tolerance &&
     model["IntertwinerResidual"] < tolerance &&
     model["SquareResidual"] < tolerance;
   <|
     "PassQ" -> passQ,
-    "PairCount" -> pairCount,
+    "PairCount" -> Total[Lookup[Values[categoryReports], "PairCount"]],
     "ElementCount" -> Length[elements],
     "MaxResidual" -> maxResidual,
     "FailureCount" -> failureCount,

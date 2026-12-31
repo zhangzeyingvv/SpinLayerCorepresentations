@@ -94,10 +94,10 @@ PrepareCollinearKStructure[name_String, k_List, db_Association] := Module[
 finiteFromStoredDescriptor[elements_List, k_List, descriptor_,
     msetmap_Association] := Module[
   {entry, rawMatrices, phases, matrices, characters},
-  If[descriptor === $Failed || MissingQ[msetmap[descriptor]],
+  entry = msetmap[descriptor];
+  If[descriptor === $Failed || MissingQ[entry],
     Return[Missing["ProjectiveDescriptor", descriptor]]
   ];
-  entry = msetmap[descriptor];
   If[Length[entry] < 5 || ! TrueQ[entry[[2]]] || ! TrueQ[entry[[3]]],
     Return[$Failed]
   ];
@@ -124,7 +124,7 @@ finiteFromStoredDescriptor[elements_List, k_List, descriptor_,
 
 AttachCollinearFiniteRepresentations[preparedStructure_Association,
     msetmap_Association] := Module[
-  {sources, structure, descriptors, finiteTiming, finite},
+  {sources, structure, descriptors, finiteTiming, finite, failedSource},
   sources = preparedStructure["FiniteSources"];
   structure = preparedStructure["Structure"];
   descriptors = preparedStructure["ProjectiveDescriptors"];
@@ -136,11 +136,9 @@ AttachCollinearFiniteRepresentations[preparedStructure_Association,
       {source, sources}
     ]
   ];
-  Do[
-    If[finite[source] === $Failed || MissingQ[finite[source]],
-      Message[PrepareCollinearKData::finite, source]; Return[$Failed]
-    ],
-    {source, sources}
+  failedSource = SelectFirst[sources, ! ListQ[finite[#]] &];
+  If[! MissingQ[failedSource],
+    Message[PrepareCollinearKData::finite, failedSource]; Return[$Failed]
   ];
   Join[
     preparedStructure,
@@ -162,11 +160,8 @@ PrepareCollinearKData[name_String, k_List, db_Association,
     msetmap_Association, structureCache_Association] := Module[
   {key, preparedStructure},
   key = CollinearStructureCacheKey[name, k];
-  preparedStructure = If[
-    MissingQ[structureCache[key]],
-    PrepareCollinearKStructure[name, k, db],
-    structureCache[key]
-  ];
+  preparedStructure = Lookup[structureCache, key,
+    PrepareCollinearKStructure[name, k, db]];
   If[preparedStructure === $Failed, Return[$Failed]];
   AttachCollinearFiniteRepresentations[preparedStructure, msetmap]
 ];
@@ -221,8 +216,7 @@ CollinearCorepRecordsPrepared::bad =
 CollinearCorepRecordsPrepared[prepared_Association, kind_String] := Module[
   {structure, finiteBySource, families, records, source, reps, indicator},
   If[
-    ! And @@ KeyExistsQ[prepared, #] & /@
-      {"Structure", "FiniteRepresentations"},
+    ! AllTrue[{"Structure", "FiniteRepresentations"}, KeyExistsQ[prepared, #] &],
     Message[CollinearCorepRecordsPrepared::bad]; Return[$Failed]
   ];
 
